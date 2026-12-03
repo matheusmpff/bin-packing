@@ -1,0 +1,130 @@
+{
+  "backpacks": [
+    {
+      "quantity": 6,
+      "weight_cap": 33,
+      "volume_cap": 32,
+      "cost": 116
+    },
+    {
+      "quantity": 20,
+      "weight_cap": 38,
+      "volume_cap": 31,
+      "cost": 104
+    },
+    {
+      "quantity": 20,
+      "weight_cap": 46,
+      "volume_cap": 29,
+      "cost": 84
+    },
+    {
+      "quantity": 18,
+      "weight_cap": 38,
+      "volume_cap": 29,
+      "cost": 220
+    },
+    {
+      "quantity": 18,
+      "weight_cap": 40,
+      "volume_cap": 15,
+      "cost": 94
+    },
+    {
+      "quantity": 8,
+      "weight_cap": 22,
+      "volume_cap": 22,
+      "cost": 119
+    },
+    {
+      "quantity": 8,
+      "weight_cap": 25,
+      "volume_cap": 26,
+      "cost": 206
+    },
+    {
+      "quantity": 10,
+      "weight_cap": 39,
+      "volume_cap": 29,
+      "cost": 209
+    }
+  ],
+  "relics": [
+    {
+      "quantity": 8,
+      "weight": 19,
+      "volume": 3,
+      "value": 25202
+    },
+    {
+      "quantity": 4,
+      "weight": 2,
+      "volume": 10,
+      "value": 4511
+    },
+    {
+      "quantity": 6,
+      "weight": 2,
+      "volume": 14,
+      "value": 11361
+    },
+    {
+      "quantity": 8,
+      "weight": 9,
+      "volume": 15,
+      "value": 5549
+    },
+    {
+      "quantity": 12,
+      "weight": 20,
+      "volume": 2,
+      "value": 4500
+    },
+    {
+      "quantity": 4,
+      "weight": 20,
+      "volume": 8,
+      "value": 22210
+    },
+    {
+      "quantity": 8,
+      "weight": 17,
+      "volume": 11,
+      "value": 29256
+    },
+    {
+      "quantity": 6,
+      "weight": 5,
+      "volume": 14,
+      "value": 5752
+    },
+    {
+      "quantity": 16,
+      "weight": 11,
+      "volume": 1,
+      "value": 18071
+    },
+    {
+      "quantity": 8,
+      "weight": 6,
+      "volume": 11,
+      "value": 5110
+    },
+    {
+      "quantity": 12,
+      "weight": 4,
+      "volume": 5,
+      "value": 32935
+    },
+    {
+      "quantity": 16,
+      "weight": 12,
+      "volume": 12,
+      "value": 28942
+    }
+  ],
+  "c_max": 8878.8,
+  "valor_max_caixa": 45000,
+  "name": "medium",
+  "description": "12 relic types, 8 box types, ~2.0x quantity scale (seed=43)"
+}

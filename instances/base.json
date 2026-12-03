@@ -1,0 +1,70 @@
+{
+  "name": "base",
+  "description": "Original 5x5 instance from relatorio.typ / slides.typ",
+  "backpacks": [
+    {
+      "quantity": 5,
+      "weight_cap": 20,
+      "volume_cap": 25,
+      "cost": 120
+    },
+    {
+      "quantity": 3,
+      "weight_cap": 25,
+      "volume_cap": 10,
+      "cost": 135
+    },
+    {
+      "quantity": 2,
+      "weight_cap": 40,
+      "volume_cap": 30,
+      "cost": 240
+    },
+    {
+      "quantity": 6,
+      "weight_cap": 30,
+      "volume_cap": 15,
+      "cost": 180
+    },
+    {
+      "quantity": 4,
+      "weight_cap": 15,
+      "volume_cap": 8,
+      "cost": 105
+    }
+  ],
+  "relics": [
+    {
+      "quantity": 4,
+      "weight": 4,
+      "volume": 2,
+      "value": 1000
+    },
+    {
+      "quantity": 4,
+      "weight": 6,
+      "volume": 3,
+      "value": 1200
+    },
+    {
+      "quantity": 4,
+      "weight": 1,
+      "volume": 1,
+      "value": 24000
+    },
+    {
+      "quantity": 4,
+      "weight": 10,
+      "volume": 5,
+      "value": 18000
+    },
+    {
+      "quantity": 4,
+      "weight": 15,
+      "volume": 4,
+      "value": 30000
+    }
+  ],
+  "c_max": 1100,
+  "valor_max_caixa": 45000
+}

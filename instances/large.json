@@ -1,0 +1,202 @@
+{
+  "backpacks": [
+    {
+      "quantity": 36,
+      "weight_cap": 48,
+      "volume_cap": 27,
+      "cost": 109
+    },
+    {
+      "quantity": 20,
+      "weight_cap": 39,
+      "volume_cap": 17,
+      "cost": 154
+    },
+    {
+      "quantity": 12,
+      "weight_cap": 29,
+      "volume_cap": 13,
+      "cost": 225
+    },
+    {
+      "quantity": 12,
+      "weight_cap": 21,
+      "volume_cap": 15,
+      "cost": 211
+    },
+    {
+      "quantity": 28,
+      "weight_cap": 39,
+      "volume_cap": 28,
+      "cost": 183
+    },
+    {
+      "quantity": 32,
+      "weight_cap": 37,
+      "volume_cap": 12,
+      "cost": 166
+    },
+    {
+      "quantity": 28,
+      "weight_cap": 25,
+      "volume_cap": 13,
+      "cost": 210
+    },
+    {
+      "quantity": 16,
+      "weight_cap": 21,
+      "volume_cap": 18,
+      "cost": 160
+    },
+    {
+      "quantity": 16,
+      "weight_cap": 33,
+      "volume_cap": 11,
+      "cost": 168
+    },
+    {
+      "quantity": 36,
+      "weight_cap": 21,
+      "volume_cap": 25,
+      "cost": 201
+    },
+    {
+      "quantity": 24,
+      "weight_cap": 27,
+      "volume_cap": 14,
+      "cost": 146
+    },
+    {
+      "quantity": 24,
+      "weight_cap": 18,
+      "volume_cap": 11,
+      "cost": 191
+    }
+  ],
+  "relics": [
+    {
+      "quantity": 28,
+      "weight": 2,
+      "volume": 12,
+      "value": 22038
+    },
+    {
+      "quantity": 16,
+      "weight": 16,
+      "volume": 11,
+      "value": 30229
+    },
+    {
+      "quantity": 24,
+      "weight": 18,
+      "volume": 3,
+      "value": 15787
+    },
+    {
+      "quantity": 20,
+      "weight": 15,
+      "volume": 13,
+      "value": 23169
+    },
+    {
+      "quantity": 24,
+      "weight": 2,
+      "volume": 5,
+      "value": 10806
+    },
+    {
+      "quantity": 8,
+      "weight": 8,
+      "volume": 15,
+      "value": 1456
+    },
+    {
+      "quantity": 24,
+      "weight": 20,
+      "volume": 11,
+      "value": 18963
+    },
+    {
+      "quantity": 16,
+      "weight": 19,
+      "volume": 4,
+      "value": 27011
+    },
+    {
+      "quantity": 8,
+      "weight": 12,
+      "volume": 6,
+      "value": 7862
+    },
+    {
+      "quantity": 32,
+      "weight": 8,
+      "volume": 10,
+      "value": 4384
+    },
+    {
+      "quantity": 20,
+      "weight": 2,
+      "volume": 11,
+      "value": 31560
+    },
+    {
+      "quantity": 8,
+      "weight": 5,
+      "volume": 3,
+      "value": 853
+    },
+    {
+      "quantity": 24,
+      "weight": 10,
+      "volume": 15,
+      "value": 4632
+    },
+    {
+      "quantity": 16,
+      "weight": 3,
+      "volume": 1,
+      "value": 29024
+    },
+    {
+      "quantity": 16,
+      "weight": 6,
+      "volume": 12,
+      "value": 34821
+    },
+    {
+      "quantity": 28,
+      "weight": 7,
+      "volume": 14,
+      "value": 4483
+    },
+    {
+      "quantity": 16,
+      "weight": 16,
+      "volume": 5,
+      "value": 4751
+    },
+    {
+      "quantity": 24,
+      "weight": 20,
+      "volume": 6,
+      "value": 32458
+    },
+    {
+      "quantity": 8,
+      "weight": 10,
+      "volume": 8,
+      "value": 20152
+    },
+    {
+      "quantity": 20,
+      "weight": 13,
+      "volume": 5,
+      "value": 29977
+    }
+  ],
+  "c_max": 29474.399999999998,
+  "valor_max_caixa": 45000,
+  "name": "large",
+  "description": "20 relic types, 12 box types, ~4.0x quantity scale (seed=44)"
+}

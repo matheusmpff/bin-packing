@@ -1,0 +1,94 @@
+{
+  "backpacks": [
+    {
+      "quantity": 4,
+      "weight_cap": 16,
+      "volume_cap": 33,
+      "cost": 150
+    },
+    {
+      "quantity": 6,
+      "weight_cap": 29,
+      "volume_cap": 14,
+      "cost": 106
+    },
+    {
+      "quantity": 4,
+      "weight_cap": 42,
+      "volume_cap": 11,
+      "cost": 87
+    },
+    {
+      "quantity": 4,
+      "weight_cap": 28,
+      "volume_cap": 17,
+      "cost": 209
+    },
+    {
+      "quantity": 3,
+      "weight_cap": 50,
+      "volume_cap": 16,
+      "cost": 246
+    },
+    {
+      "quantity": 9,
+      "weight_cap": 29,
+      "volume_cap": 24,
+      "cost": 230
+    }
+  ],
+  "relics": [
+    {
+      "quantity": 4,
+      "weight": 1,
+      "volume": 13,
+      "value": 10963
+    },
+    {
+      "quantity": 7,
+      "weight": 14,
+      "volume": 6,
+      "value": 18710
+    },
+    {
+      "quantity": 3,
+      "weight": 7,
+      "volume": 13,
+      "value": 22559
+    },
+    {
+      "quantity": 2,
+      "weight": 3,
+      "volume": 7,
+      "value": 6838
+    },
+    {
+      "quantity": 4,
+      "weight": 12,
+      "volume": 10,
+      "value": 17835
+    },
+    {
+      "quantity": 8,
+      "weight": 2,
+      "volume": 12,
+      "value": 30608
+    },
+    {
+      "quantity": 6,
+      "weight": 4,
+      "volume": 15,
+      "value": 25307
+    },
+    {
+      "quantity": 2,
+      "weight": 18,
+      "volume": 5,
+      "value": 24200
+    }
+  ],
+  "c_max": 3136.7999999999997,
+  "valor_max_caixa": 45000,
+  "name": "small",
+  "description": "8 relic types, 6 box types, ~1.0x quantity scale (seed=42)"
+}

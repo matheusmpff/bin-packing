@@ -142,7 +142,7 @@ def _validate_solution(boxes, relics_params, total_cost, c_max):
 
 
 def backpack_greedy(backpacks, relics, seed=None, max_swaps=MAX_SWAPS,
-                    min_restarts=3, max_restarts=100, min_valid_runs=1):
+                    min_restarts=3, max_restarts=20, min_valid_runs=1):
     """Heuristica construtiva randomizada para o problema de empacotamento de caixas.
 
     Segue a estrutura do rascunho em _/stuff.typ:
@@ -203,11 +203,32 @@ def backpack_greedy(backpacks, relics, seed=None, max_swaps=MAX_SWAPS,
         temp = random.random()
         items = _expand_items(ordered_types, temp)
 
-        # Caixas ordenadas por custo crescente (preserva orcamento)
-        box_order = sorted(range(1, len(backpacks_params) + 1),
-                           key=lambda k: backpacks_params[k - 1][3])
-        boxes_remaining = {k: backpacks_params[k - 1][0] for k in range(1, len(backpacks_params) + 1)}
-        box_info = {k: (backpacks_params[k - 1][1], backpacks_params[k - 1][2], backpacks_params[k - 1][3])
+        # Caixas ordenadas por custo em ordem crescente
+        # box_order = sorted(range(1, len(backpacks_params) + 1),
+        #                    key=lambda k: backpacks_params[k - 1][COST])
+        
+        # Pontuações de tipos de caixa para seleção ponderada aleatória
+        w = [
+            p[WEIGHT] / max(backpacks_params[k][WEIGHT] for k in range(len(backpacks_params)))
+            for p in backpacks_params
+        ]
+
+        v = [
+            p[VOLUME] / max(backpacks_params[k][VOLUME] for k in range(len(backpacks_params)))
+            for p in backpacks_params
+        ]
+        
+        c = [
+            p[COST] / max(backpacks_params[k][COST] for k in range(len(backpacks_params)))
+            for p in backpacks_params
+        ]
+        
+        def _box_score(k):
+            """Pontuação de um tipo de caixa (maior = melhor)."""
+            return max(w[k - 1], v[k - 1], 1 - c[k - 1])
+
+        boxes_remaining = {k: backpacks_params[k - 1][QUANTITY] for k in range(1, len(backpacks_params) + 1)}
+        box_info = {k: (backpacks_params[k - 1][WEIGHT], backpacks_params[k - 1][VOLUME], backpacks_params[k - 1][COST])
                     for k in range(1, len(backpacks_params) + 1)}
 
         boxes = []
@@ -215,28 +236,40 @@ def backpack_greedy(backpacks, relics, seed=None, max_swaps=MAX_SWAPS,
 
         def open_box():
             nonlocal cost_accumulated
-            for k in box_order:
+
+            # Coleta tipos de caixa disponíveis (tem quantidade restante e cabe no orçamento)
+            available = []
+            for k in range(1, len(backpacks_params) + 1):
                 if boxes_remaining.get(k, 0) <= 0:
                     continue
                 p_cap, v_cap, cost = box_info[k]
                 if cost_accumulated + cost > c_max:
                     continue
-                boxes_remaining[k] -= 1
-                cost_accumulated += cost
-                box = {
-                    "number": len(boxes) + 1,
-                    "type": k,
-                    "weight_cap": p_cap,
-                    "volume_cap": v_cap,
-                    "cost": cost,
-                    "weight_used": 0,
-                    "volume_used": 0,
-                    "value_used": 0,
-                    "relics": {},
-                }
-                boxes.append(box)
-                return box
-            return None
+                available.append(k)
+
+            if not available:
+                return None
+
+            # Seleção ponderada aleatória: probabilidade proporcional à pontuação
+            weights = [max(_box_score(k), 0.001) for k in available]
+            chosen = random.choices(available, weights=weights, k=1)[0]
+
+            p_cap, v_cap, cost = box_info[chosen]
+            boxes_remaining[chosen] -= 1
+            cost_accumulated += cost
+            box = {
+                "number": len(boxes) + 1,
+                "type": chosen,
+                "weight_cap": p_cap,
+                "volume_cap": v_cap,
+                "cost": cost,
+                "weight_used": 0,
+                "volume_used": 0,
+                "value_used": 0,
+                "relics": {},
+            }
+            boxes.append(box)
+            return box
 
         def remaining_capacity(box):
             return (

@@ -1,0 +1,370 @@
+{
+  "backpacks": [
+    {
+      "quantity": 56,
+      "weight_cap": 41,
+      "volume_cap": 25,
+      "cost": 145
+    },
+    {
+      "quantity": 32,
+      "weight_cap": 34,
+      "volume_cap": 20,
+      "cost": 85
+    },
+    {
+      "quantity": 32,
+      "weight_cap": 45,
+      "volume_cap": 10,
+      "cost": 109
+    },
+    {
+      "quantity": 56,
+      "weight_cap": 22,
+      "volume_cap": 40,
+      "cost": 159
+    },
+    {
+      "quantity": 24,
+      "weight_cap": 19,
+      "volume_cap": 14,
+      "cost": 149
+    },
+    {
+      "quantity": 40,
+      "weight_cap": 28,
+      "volume_cap": 37,
+      "cost": 189
+    },
+    {
+      "quantity": 32,
+      "weight_cap": 41,
+      "volume_cap": 14,
+      "cost": 94
+    },
+    {
+      "quantity": 24,
+      "weight_cap": 26,
+      "volume_cap": 20,
+      "cost": 144
+    },
+    {
+      "quantity": 64,
+      "weight_cap": 35,
+      "volume_cap": 13,
+      "cost": 185
+    },
+    {
+      "quantity": 32,
+      "weight_cap": 16,
+      "volume_cap": 34,
+      "cost": 164
+    },
+    {
+      "quantity": 64,
+      "weight_cap": 39,
+      "volume_cap": 32,
+      "cost": 215
+    },
+    {
+      "quantity": 56,
+      "weight_cap": 18,
+      "volume_cap": 25,
+      "cost": 175
+    },
+    {
+      "quantity": 48,
+      "weight_cap": 37,
+      "volume_cap": 14,
+      "cost": 240
+    },
+    {
+      "quantity": 24,
+      "weight_cap": 30,
+      "volume_cap": 25,
+      "cost": 239
+    },
+    {
+      "quantity": 72,
+      "weight_cap": 33,
+      "volume_cap": 16,
+      "cost": 186
+    },
+    {
+      "quantity": 72,
+      "weight_cap": 39,
+      "volume_cap": 14,
+      "cost": 229
+    },
+    {
+      "quantity": 80,
+      "weight_cap": 50,
+      "volume_cap": 12,
+      "cost": 223
+    },
+    {
+      "quantity": 72,
+      "weight_cap": 18,
+      "volume_cap": 38,
+      "cost": 211
+    },
+    {
+      "quantity": 24,
+      "weight_cap": 49,
+      "volume_cap": 31,
+      "cost": 241
+    },
+    {
+      "quantity": 56,
+      "weight_cap": 35,
+      "volume_cap": 19,
+      "cost": 123
+    }
+  ],
+  "relics": [
+    {
+      "quantity": 24,
+      "weight": 1,
+      "volume": 10,
+      "value": 18818
+    },
+    {
+      "quantity": 16,
+      "weight": 13,
+      "volume": 14,
+      "value": 7233
+    },
+    {
+      "quantity": 16,
+      "weight": 20,
+      "volume": 15,
+      "value": 24240
+    },
+    {
+      "quantity": 48,
+      "weight": 9,
+      "volume": 8,
+      "value": 29278
+    },
+    {
+      "quantity": 24,
+      "weight": 11,
+      "volume": 5,
+      "value": 16380
+    },
+    {
+      "quantity": 56,
+      "weight": 17,
+      "volume": 11,
+      "value": 15250
+    },
+    {
+      "quantity": 40,
+      "weight": 1,
+      "volume": 3,
+      "value": 1987
+    },
+    {
+      "quantity": 48,
+      "weight": 9,
+      "volume": 14,
+      "value": 31930
+    },
+    {
+      "quantity": 16,
+      "weight": 6,
+      "volume": 10,
+      "value": 14551
+    },
+    {
+      "quantity": 64,
+      "weight": 3,
+      "volume": 15,
+      "value": 6504
+    },
+    {
+      "quantity": 16,
+      "weight": 5,
+      "volume": 7,
+      "value": 11227
+    },
+    {
+      "quantity": 16,
+      "weight": 15,
+      "volume": 14,
+      "value": 25986
+    },
+    {
+      "quantity": 56,
+      "weight": 9,
+      "volume": 7,
+      "value": 26860
+    },
+    {
+      "quantity": 40,
+      "weight": 6,
+      "volume": 12,
+      "value": 34940
+    },
+    {
+      "quantity": 16,
+      "weight": 3,
+      "volume": 6,
+      "value": 27688
+    },
+    {
+      "quantity": 24,
+      "weight": 11,
+      "volume": 6,
+      "value": 29198
+    },
+    {
+      "quantity": 48,
+      "weight": 7,
+      "volume": 14,
+      "value": 26175
+    },
+    {
+      "quantity": 48,
+      "weight": 18,
+      "volume": 12,
+      "value": 571
+    },
+    {
+      "quantity": 56,
+      "weight": 14,
+      "volume": 10,
+      "value": 2686
+    },
+    {
+      "quantity": 64,
+      "weight": 15,
+      "volume": 11,
+      "value": 4218
+    },
+    {
+      "quantity": 24,
+      "weight": 19,
+      "volume": 4,
+      "value": 15282
+    },
+    {
+      "quantity": 16,
+      "weight": 2,
+      "volume": 2,
+      "value": 24769
+    },
+    {
+      "quantity": 48,
+      "weight": 10,
+      "volume": 14,
+      "value": 21122
+    },
+    {
+      "quantity": 40,
+      "weight": 17,
+      "volume": 14,
+      "value": 25470
+    },
+    {
+      "quantity": 48,
+      "weight": 2,
+      "volume": 12,
+      "value": 26996
+    },
+    {
+      "quantity": 56,
+      "weight": 15,
+      "volume": 12,
+      "value": 25262
+    },
+    {
+      "quantity": 48,
+      "weight": 2,
+      "volume": 7,
+      "value": 16627
+    },
+    {
+      "quantity": 64,
+      "weight": 13,
+      "volume": 1,
+      "value": 5958
+    },
+    {
+      "quantity": 32,
+      "weight": 9,
+      "volume": 2,
+      "value": 10185
+    },
+    {
+      "quantity": 40,
+      "weight": 11,
+      "volume": 4,
+      "value": 1064
+    },
+    {
+      "quantity": 40,
+      "weight": 11,
+      "volume": 12,
+      "value": 9267
+    },
+    {
+      "quantity": 56,
+      "weight": 3,
+      "volume": 10,
+      "value": 27330
+    },
+    {
+      "quantity": 48,
+      "weight": 19,
+      "volume": 13,
+      "value": 7013
+    },
+    {
+      "quantity": 64,
+      "weight": 18,
+      "volume": 11,
+      "value": 9368
+    },
+    {
+      "quantity": 56,
+      "weight": 8,
+      "volume": 2,
+      "value": 1228
+    },
+    {
+      "quantity": 24,
+      "weight": 10,
+      "volume": 5,
+      "value": 10056
+    },
+    {
+      "quantity": 48,
+      "weight": 19,
+      "volume": 12,
+      "value": 22776
+    },
+    {
+      "quantity": 40,
+      "weight": 19,
+      "volume": 13,
+      "value": 17867
+    },
+    {
+      "quantity": 40,
+      "weight": 8,
+      "volume": 1,
+      "value": 14185
+    },
+    {
+      "quantity": 16,
+      "weight": 4,
+      "volume": 9,
+      "value": 3531
+    }
+  ],
+  "c_max": 104592.0,
+  "valor_max_caixa": 45000,
+  "name": "xlarge",
+  "description": "40 relic types, 20 box types, ~8.0x quantity scale (seed=45)"
+}

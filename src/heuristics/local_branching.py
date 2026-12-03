@@ -77,6 +77,10 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=1,
         Tempo limite (segundos) por iteracao do Gurobi. Default 5.
     restarts : int
         Numero de reinicializacoes da heuristica gulosa inicial. Default 5.
+    min_restarts : int
+        Numero mínimo de reinicializacoes da heuristica gulosa. Default 3.
+    max_restarts : int
+        Numero máximo de reinicializacoes da heuristica gulosa. Default 10.
     mip_gap : float
         Gap de aceitabilidade do MIP. Default 0.10 (10%).
         Valor maior = solucao mais rapida, menos otima.
@@ -102,7 +106,8 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=1,
     # Solucao inicial via heuristica gulosa randomizada
     from src.heuristics.greedy import backpack_greedy as _greedy
 
-    initial = _greedy(backpacks, relics, seed=seed, restarts=restarts)
+    initial = _greedy(backpacks, relics, seed=seed,
+                      min_restarts=min_restarts, max_restarts=max_restarts)
     if not initial["valido"]:
         return {
             "caixas_utilizadas": [],

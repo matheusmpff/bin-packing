@@ -46,40 +46,87 @@ def split_random(limit, n_elements):
         return first + last
 
 
+# Default parameter tables (5x5 instance from relatorio.typ / slides.typ)
+DEFAULT_RELIC_PARAMS = [
+    (4, 4, 2, 1000),
+    (4, 6, 3, 1200),
+    (4, 1, 1, 24000),
+    (4, 10, 5, 18000),
+    (4, 15, 4, 30000),
+]
+
+DEFAULT_BACKPACK_PARAMS = [
+    (5, 20, 25, 120),
+    (3, 25, 10, 135),
+    (2, 40, 30, 240),
+    (6, 30, 15, 180),
+    (4, 15, 8, 105),
+]
+
+
+def load_instance(path):
+    """Carrega uma instância de arquivo JSON em instances/.
+
+    Retorna (backpacks_array, relics_array, c_max, valor_max_caixa).
+    """
+    import json as _json
+
+    with open(path, "r", encoding="utf-8") as f:
+        inst = _json.load(f)
+
+    backpacks = np.array([
+        [b["quantity"], b["weight_cap"], b["volume_cap"], b["cost"]]
+        for b in inst["backpacks"]
+    ])
+    relics = np.array([
+        [r["quantity"], r["weight"], r["volume"], r["value"]]
+        for r in inst["relics"]
+    ])
+
+    c_max = inst.get("c_max", None)
+    if c_max is None:
+        c_max = float(sum(b["cost"] * b["quantity"] for b in inst["backpacks"]) * 0.6)
+
+    valor_max_caixa = inst.get("valor_max_caixa", 45000)
+
+    return backpacks, relics, c_max, valor_max_caixa
+
+
 # sed is the seed, for the randomness to be reproducible
 # num is the number of backpacks
-def create_attr(seed, num):
+def create_attr(seed, num, relic_params=None, backpack_params=None):
     random.seed(seed)
 
+    if relic_params is None:
+        relic_params = DEFAULT_RELIC_PARAMS
+    if backpack_params is None:
+        backpack_params = DEFAULT_BACKPACK_PARAMS
+
     """
-    Armazena os dados dos 5 tipos de mochilas.
+    Armazena os dados dos tipos de mochilas.
 
     Colunas:
     quantidade | Peso Máx (Kg) | Volume Max (L) | Preço (R$)
     """
-    backpack_quants = split_random(num, 5)
+    n_box_types = len(backpack_params)
+    backpack_quants = split_random(num, n_box_types)
     print(backpack_quants)
     backpacks = np.array([
-        [backpack_quants[0], 20, 25, 120],
-        [backpack_quants[1], 25, 10, 135],
-        [backpack_quants[2], 40, 30, 240],
-        [backpack_quants[3], 30, 15, 180],
-        [backpack_quants[4], 15, 8, 105]
+        [backpack_quants[k], p_cap, v_cap, cost]
+        for k, (q, p_cap, v_cap, cost) in enumerate(backpack_params)
     ])
 
     """
-    Armazena os dados dos 5 tipos de Relíquias.
+    Armazena os dados dos tipos de Relíquias.
 
     Colunas:
     quantidade | Peso Máx (Kg) | Volume Max (L) | Preço (R$)
     """
-    relic_quants = split_random(num, 5)
+    n_relic_types = len(relic_params)
+    relic_quants = split_random(num, n_relic_types)
     relics = np.array([
-        [relic_quants[0], 4, 2, 1000],
-        [relic_quants[1], 6, 3, 1200],
-        [relic_quants[2], 1, 1, 24000],
-        [relic_quants[3], 10, 5, 18000],
-        [relic_quants[4], 15, 4, 30000]
+        [relic_quants[i], p, v, val]
+        for i, (q, p, v, val) in enumerate(relic_params)
     ])
 
     return (backpacks, relics)
@@ -164,7 +211,7 @@ def _run_solver_n_times(solver_name, solver_fn, backpacks, relics, n_threads=1, 
     return out
 
 
-def _run_solver(solver_name, solver_fn, backpacks, relics, n_threads=1, n_runs=5, write_json=True):
+def _run_solver(solver_name, solver_fn, backpacks, relics, n_threads=1, n_runs=1, write_json=True):
     """Executa um solver n vezes e escreve JSON de saída."""
     return _run_solver_n_times(solver_name, solver_fn, backpacks, relics, n_threads, n_runs, write_json)
 
@@ -176,13 +223,26 @@ def main():
     ALL_SOLVERS = ["gurobi", "scip", "greedy", "local_branching"]
 
     ap.add_argument("-t", "--n-threads", type=int, default=1,
-                    help="Number of threads used to run the Gurobi solver")
-    ap.add_argument("-c", "--test-cases", nargs="+", choices=ALL_CASES,
-                    default=ALL_CASES)
+                    help="Quantidade de threads usadas para o rodar o solver do Gurobi (apenas `gurobi` por enquanto)")
+
+    # test-cases e instance são mutuamente exclusivos
+    group = ap.add_mutually_exclusive_group()
+    group.add_argument("-c", "--test-cases", nargs="+", choices=ALL_CASES,
+                       default=ALL_CASES,
+                       help="Tamanhos de instância para testar (padrão: todos)")
+    group.add_argument("-i", "--instance", type=str, default=None,
+                       help="Caminho para arquivo de instância JSON (sobrepõe -c)")
+
     ap.add_argument("-s", "--solvers", nargs="+", choices=ALL_SOLVERS,
                     default=["gurobi"])
+    ap.add_argument("-e", "--seed", type=int, default=None,
+                    help="Semente aleatória para os heurísticos (greedy, local_branching)")
     ap.add_argument("-j", "--json", action="store_true",
                     help="Escreve arquivo JSON com os resultados")
+    ap.add_argument("-r", "--n-runs", type=int, default=1,
+                    help="Numero de vezes que cada solver eh executado (media reportada)")
+    ap.add_argument("--instances-dir", type=str, default="instances",
+                    help="Diretório contendo arquivos de instância JSON")
 
     args = ap.parse_args()
 
@@ -191,39 +251,44 @@ def main():
     solver_fn = {
         "gurobi": functools.partial(backpack_gurobi, n_threads=args.n_threads),
         "scip": backpack_scip,
-        "greedy": backpack_greedy,
-        "local_branching": backpack_local_branching,
+        "greedy": functools.partial(backpack_greedy, seed=args.seed),
+        "local_branching": functools.partial(backpack_local_branching, seed=args.seed),
     }
 
-    # Testa com 20 relíquias (instancia fixa, dados estaticos)
-    backpacks = np.array([
-        [5, 20, 25, 120],
-        [3, 25, 10, 135],
-        [2, 40, 30, 240],
-        [6, 30, 15, 180],
-        [4, 15, 8, 105]
-    ])
-    relics = np.array([
-        [4, 4, 2, 1000],
-        [4, 6, 3, 1200],
-        [4, 1, 1, 24000],
-        [4, 10, 5, 18000],
-        [4, 15, 4, 30000]
-    ])
-
-    if 20 in args.test_cases:
+    if args.instance is not None:
+        inst_backpacks, inst_relics, _, _ = load_instance(args.instance)
         for x in args.solvers:
-            _run_solver(x, solver_fn[x], backpacks, relics, args.n_threads, write_json=args.json)
+            _run_solver(x, solver_fn[x], inst_backpacks, inst_relics,
+                        args.n_threads, n_runs=args.n_runs, write_json=args.json)
+    else:
+        # Testa com 20 relíquias (instância fixa, dados estáticos)
+        backpacks = np.array([
+            [5, 20, 25, 120],
+            [3, 25, 10, 135],
+            [2, 40, 30, 240],
+            [6, 30, 15, 180],
+            [4, 15, 8, 105]
+        ])
+        relics = np.array([
+            [4, 4, 2, 1000],
+            [4, 6, 3, 1200],
+            [4, 1, 1, 24000],
+            [4, 10, 5, 18000],
+            [4, 15, 4, 30000]
+        ])
 
-    # Testa com 100, 500, 800, 1000 relíquias (dados gerados por create_attr)
-    for i in [100, 500, 800, 1000]:
-        # Essa função é chamada incondicionalmente para não alterar o resultado
-        # da geração de números aleatórias em relação à versão anterior do script
-        backpacks, relics = create_attr(1, i)
-
-        if i in args.test_cases:
+        if 20 in args.test_cases:
             for x in args.solvers:
-                _run_solver(x, solver_fn[x], backpacks, relics, args.n_threads, write_json=args.json)
+                _run_solver(x, solver_fn[x], backpacks, relics,
+                            args.n_threads, n_runs=args.n_runs, write_json=args.json)
+
+        # Testa com 100, 500, 800, 1000 relíquias (dados gerados por create_attr)
+        for i in [100, 500, 800, 1000]:
+            if i in args.test_cases:
+                backpacks, relics = create_attr(1, i)
+                for x in args.solvers:
+                    _run_solver(x, solver_fn[x], backpacks, relics,
+                                args.n_threads, n_runs=args.n_runs, write_json=args.json)
 
 
 if __name__ == "__main__":
