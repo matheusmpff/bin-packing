@@ -15,7 +15,7 @@ VALOR_MAX_CAIXA = 45000
 # Orcamento default para aquisicao de caixas (R4); igual ao de gurobi.py
 C_MAX = 1100
 
-# MAX_SWAPS do rascunho stuff.typ: tentativas de troca aleatoria quando a reliquia nao cabe
+# tentativas de troca aleatoria quando a reliquia nao cabe
 MAX_SWAPS = 50
 
 # Tabelas de parametros estaticas (5 tipos de reliquias, 5 tipos de caixas),
