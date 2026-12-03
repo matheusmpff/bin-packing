@@ -15,11 +15,11 @@ def backpack_gurobi(backpacks, relics, n_threads=1):
     if total_relics != 20:
         C_MAX = (backpacks[:,COST]*backpacks[:,QUANTITY]).sum()*0.6 
     
-    #Configura o modelo para limite de 10 segundos e 1 thread
+    #Configura o modelo para limite de tempo e numero de threads
     
     model = gp.Model("model")
     model.Params.TimeLimit = 60
-    model.Params.Threads = 1
+    model.Params.Threads = n_threads
 
     # Dados das caixas e reliquias
     
@@ -162,15 +162,6 @@ def backpack_gurobi(backpacks, relics, n_threads=1):
         resultado["gap"] = model.MIPGap
         resultado["tempo"] = model.Runtime
         
-        tempo_soma = 0.0
-        if model.status != GRB.TIME_LIMIT:
-            for i in range(5):
-                model.Params.OutputFlag = 0
-                model.reset()
-                model.optimize()
-                tempo_soma += model.Runtime
-            resultado["tempo"] = tempo_soma/5
-        
         #Escreve o resultado no arquivo JSON
         
         with open(f"resultado_gurobi_{total_relics}.json","w",encoding="utf-8") as arquivo:
@@ -181,3 +172,5 @@ def backpack_gurobi(backpacks, relics, n_threads=1):
     
     if model.status == GRB.UNBOUNDED:
         print("Função objetivo decresce indefinidamente")
+    
+    return resultado

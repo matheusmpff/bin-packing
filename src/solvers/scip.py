@@ -180,3 +180,5 @@ def backpack_scip(backpacks, relics):
     
     if model.getStatus() == "unbounded":
         print("Função objetivo decresce indefinidamente")
+    
+    return resultado
