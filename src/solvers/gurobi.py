@@ -9,7 +9,7 @@ WEIGHT = 1
 VOLUME = 2
 COST = 3
 
-def backpack_gurobi(backpacks, relics):
+def backpack_gurobi(backpacks, relics, n_threads=1):
     C_MAX = 1100 # Caso em que fazemos com 20 reliquias apenas
     total_relics = relics[:,QUANTITY].sum()
     if total_relics != 20:
