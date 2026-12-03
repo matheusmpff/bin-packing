@@ -141,7 +141,8 @@ def _validate_solution(boxes, relics_params, total_cost, c_max):
     return len(violations) == 0, violations
 
 
-def backpack_greedy(backpacks, relics, seed=None, max_swaps=MAX_SWAPS, restarts=1):
+def backpack_greedy(backpacks, relics, seed=None, max_swaps=MAX_SWAPS,
+                    min_restarts=3, max_restarts=100, min_valid_runs=1):
     """Heuristica construtiva randomizada para o problema de empacotamento de caixas.
 
     Segue a estrutura do rascunho em _/stuff.typ:
@@ -162,13 +163,15 @@ def backpack_greedy(backpacks, relics, seed=None, max_swaps=MAX_SWAPS, restarts=
         Semente do gerador aleatório para reprodutibilidade.
     max_swaps : int
         MAX_SWAPS do stuff.typ.
-    restarts : int
-        Numero de reinicializações aleatórias; fica com a melhor (menos caixas).
-
-    Retorna
-    -------
-    dict com chaves: caixas_utilizadas, num_caixas, tempo, status, custo_total,
-                     valido, violacoes
+    min_restarts : int
+        Numero mínimo de reinicializações; sempre executa pelo menos este tanto.
+        Default 3.
+    max_restarts : int
+        Numero máximo de reinicializações; para por aqui no pior caso.
+        Default 100.
+    min_valid_runs : int
+        Numero mínimo de execuções válidas antes de parar antecipadamente.
+        Default 1.
     """
     start = time.time()
 
@@ -183,8 +186,12 @@ def backpack_greedy(backpacks, relics, seed=None, max_swaps=MAX_SWAPS, restarts=
         c_max = float((backpacks[:, COST] * backpacks[:, QUANTITY]).sum() * 0.6)
 
     best = None
+    valid_count = 0
+    restart = 0
 
-    for restart in range(max(1, restarts)):
+    while restart < max_restarts:
+        restart += 1
+
         if seed is not None:
             random.seed(seed + restart)
         else:
@@ -281,8 +288,8 @@ def backpack_greedy(backpacks, relics, seed=None, max_swaps=MAX_SWAPS, restarts=
                         if (b["weight_used"] + item2["weight"] <= b["weight_cap"]
                                 and b["volume_used"] + item2["volume"] <= b["volume_cap"]
                                 and b["value_used"] + item2["value"] <= VALOR_MAX_CAIXA):
-                            remaining = remaining_capacity(b)
-                            if remaining < best_remaining:
+                           remaining = remaining_capacity(b)
+                           if remaining < best_remaining:
                                 best_remaining = remaining
                                 best_box_idx = idx
 
@@ -318,14 +325,40 @@ def backpack_greedy(backpacks, relics, seed=None, max_swaps=MAX_SWAPS, restarts=
         valid, violations = _validate_solution(boxes, relics_params, total_cost, c_max)
         num_boxes = len(boxes)
 
-        if valid and (best is None or num_boxes < best["num_caixas"]):
-            best = {
-                "boxes": boxes,
-                "num_caixas": num_boxes,
-                "custo_total": total_cost,
-                "valido": valid,
-                "violacoes": violations,
-            }
+        if valid:
+            valid_count += 1
+            if valid_count >= min_valid_runs and restart >= min_restarts:
+                if best is None or num_boxes < best["num_caixas"]:
+                    best = {
+                        "boxes": boxes,
+                        "num_caixas": num_boxes,
+                        "custo_total": total_cost,
+                        "valido": valid,
+                        "violacoes": violations,
+                    }
+                break
+            else:
+                if best is None or num_boxes < best["num_caixas"]:
+                    best = {
+                        "boxes": boxes,
+                        "num_caixas": num_boxes,
+                        "custo_total": total_cost,
+                        "valido": valid,
+                        "violacoes": violations,
+                    }
+        else:
+            if best is None:
+                best = {
+                    "boxes": boxes,
+                    "num_caixas": num_boxes,
+                    "custo_total": total_cost,
+                    "valido": valid,
+                    "violacoes": violations,
+                }
+
+        # Se ja fizemos pelo menos min_restarts e ja temos valid_count >= min_valid_runs, para
+        if restart >= min_restarts and valid_count >= min_valid_runs:
+            break
 
     elapsed = time.time() - start
 
