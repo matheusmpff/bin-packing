@@ -48,8 +48,13 @@ relics = np.array([
 #        result[index]+=1
 #    
 #    return result
-      
+  
 def split_random(limit, n_elements):
+    """
+    Gera um vetor de inteiros aleatórios com `n_elements` elementos,
+    de modo que a soma dos elementos seja igual a `limit`.
+    """
+
     if n_elements == 1:
         return [limit]
 
