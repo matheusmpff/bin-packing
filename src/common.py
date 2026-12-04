@@ -145,13 +145,13 @@ def _run_solver_n_times(solver_name, solver_fn, backpacks, relics, n_threads=1,
                         n_runs=5, write_json=True, c_max=None):
     """Executa um solver n_runs vezes e retorna a média dos resultados.
 
-    Permite comparacao justa entre solvers: cada um e executado o mesmo
-    numero de vezes e o tempo medio e reportado.
+    Permite comparação justa entre solvers: cada um é executado o mesmo
+    número de vezes e o tempo médio é reportado.
 
-    Parametros
+    Parâmetros
     ----------
     c_max : float ou None
-        Orcamento da instancia (R4), passado para heuristicas que o
+        Orçamento da instância (R4), passado para heurísticas que o
         necessitem (greedy, local_branching).
     """
     total_relics = int(relics[:, QUANTITY].sum())
@@ -211,7 +211,7 @@ def _run_solver_n_times(solver_name, solver_fn, backpacks, relics, n_threads=1,
         "n_runs": n_runs,
     }
 
-    # Adiciona metricas especificas do Gurobi/SCIP se presentes
+    # Adiciona métricas específicas do Gurobi/SCIP se presentes
     for key in ("iteracoes_simplex", "gap"):
         if key in best:
             out[key] = best[key]
@@ -250,11 +250,11 @@ def main():
     ap.add_argument("-e", "--seed", type=int, default=None,
                     help="Semente aleatória para os heurísticos (greedy, local_branching)")
     ap.add_argument("-a", "--heuristic", choices=HEURISTICS, default="best_fit",
-                    help="Heuristica de ordenacao de itens do guloso (e usada pelo local branching)")
+                    help="Heurística de ordenação de itens do guloso (e usada pelo local branching)")
     ap.add_argument("-j", "--json", action="store_true",
                     help="Escreve arquivo JSON com os resultados")
     ap.add_argument("-r", "--n-runs", type=int, default=1,
-                    help="Numero de vezes que cada solver eh executado (media reportada)")
+                    help="Número de vezes que cada solver é executado (média reportada)")
     ap.add_argument("--instances-dir", type=str, default="instances",
                     help="Diretório contendo arquivos de instância JSON")
 
@@ -274,8 +274,8 @@ def main():
 
     if args.instance is not None:
         inst_backpacks, inst_relics, inst_c_max, _ = load_instance(args.instance)
-        # Passe o orcamento da instancia para os solvers exatos (gurobi/scip).
-        # Heuristicas (greedy, local_branching) recebem c_max via keyword.
+        # Passe o orçamento da instância para os solvers exatos (gurobi/scip).
+        # Heurísticas (greedy, local_branching) recebem c_max via keyword.
         solver_fn["gurobi"] = functools.partial(backpack_gurobi,
                                                 n_threads=args.n_threads,
                                                 c_max=inst_c_max)

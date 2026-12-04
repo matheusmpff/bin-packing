@@ -10,7 +10,7 @@ from src.heuristics.util import (
     caixas_utilizadas_from_boxes, build_result,
 )
 
-# Heuristicas disponiveis para ordenacao/selecao de itens
+# Heurísticas disponíveis para ordenação/seleção de itens
 HEURISTICS = ("best_fit", "value", "size", "density", "random")
 
 DEFAULT_MIN_RESTARTS = 3
@@ -19,7 +19,7 @@ DEFAULT_MIN_VALID_RUNS = 1
 
 
 def _item_sort_key(item, heuristic, rng):
-    """Chave de ordenacao para os itens (relíquias individuais) conforme heuristica."""
+    """Chave de ordenação para os itens (relíquias individuais) conforme heurística."""
     w, vol, val = item["weight"], item["volume"], item["value"]
     if heuristic == "value":
         return -val
@@ -36,9 +36,9 @@ def _item_sort_key(item, heuristic, rng):
 def _box_fit_score(box, item):
     """Best-fit multidimensional.
 
-    Retorna a maior fracao de utilizacao (peso, volume, valor) apos colocar o
+    Retorna a maior fração de utilização (peso, volume, valor) após colocar o
     item na caixa. Quanto menor, melhor (caixa mais aproveitada).
-    Retorna None se o item nao couber.
+    Retorna None se o item não couber.
     """
     new_w = box["weight_used"] + item["weight"]
     new_vol = box["volume_used"] + item["volume"]
@@ -58,21 +58,21 @@ def backpack_greedy(backpacks, relics, seed=None, heuristic="best_fit",
                     min_restarts=DEFAULT_MIN_RESTARTS, max_restarts=DEFAULT_MAX_RESTARTS,
                     min_valid_runs=DEFAULT_MIN_VALID_RUNS, time_limit=None,
                     c_max=None):
-    """Heuristica construtiva para empacotamento de caixas (bin packing).
+    """Heurística construtiva para empacotamento de caixas (bin packing).
 
     Estrutura:
-      1. Expande relíquias em itens individuais e os ordena pela heuristica
+      1. Expande relíquias em itens individuais e os ordena pela heurística
          escolhida (itens mais restritivos primeiro).
-      2. Para cada item, tenta colocá-lo numa caixa ja aberta de forma
-         probabilistica (best-fit suavizado: caixas mais aproveitadas sao mais
-         provaveis, mas qualquer caixa viavel pode ser escolhida).
+      2. Para cada item, tenta colocá-lo numa caixa já aberta de forma
+         probabilística (best-fit suavizado: caixas mais aproveitadas são mais
+         prováveis, mas qualquer caixa viável pode ser escolhida).
       3. Se nenhuma caixa aberta comportar o item, abre uma nova caixa do tipo
-         que melhor o acomoda (escolha probabilistica entre os tipos viaveis),
-         respeitando o orcamento R4.
-      4. Repete com reinicializacoes aleatorias; retorna a melhor solucao
+         que melhor o acomoda (escolha probabilística entre os tipos viáveis),
+         respeitando o orçamento R4.
+      4. Repete com reinicializações aleatórias; retorna a melhor solução
          valida (menos caixas) encontrada.
 
-    Parametros
+    Parâmetros
     ----------
     backpacks : np.ndarray, shape (n_types, 4)
         Colunas: QUANTITY, WEIGHT, VOLUME, COST por tipo de caixa.
@@ -81,17 +81,18 @@ def backpack_greedy(backpacks, relics, seed=None, heuristic="best_fit",
     seed : int ou None
         Semente para reprodutibilidade.
     heuristic : str
-        Heuristica de ordenacao de itens (ver HEURISTICS).
+        Heurística de ordenação de itens (ver HEURISTICS).
     min_restarts / max_restarts / min_valid_runs : int
-        Controlo de reinicializacoes.
+        Controle de reinicializações da heurística gulosa. Reinicializações
+        diversificam a solução, evitando que uma seed ruim estrague o resultado.
     time_limit : float ou None
-        Limite de tempo (s) para a heuristica.
+        Limite de tempo (s) para a heurística.
     c_max : float ou None
-        Orcamento total (R4). Se None, usa a convencao default
-        (0.6 * custo total de todas as caixas disponiveis).
+        Orçamento total (R4). Se None, usa a convenção padrão
+        (0.6 * custo total de todas as caixas disponíveis).
     """
     if heuristic not in HEURISTICS:
-        raise ValueError(f"heuristica desconhecida '{heuristic}'. Use uma de {HEURISTICS}")
+        raise ValueError(f"heurística desconhecida '{heuristic}'. Use uma de {HEURISTICS}")
 
     start = time.time()
 
@@ -129,7 +130,7 @@ def backpack_greedy(backpacks, relics, seed=None, heuristic="best_fit",
                                    + rng.random() * 1e-6,
                                    rng.random()))
 
-        # Caixas disponiveis por tipo (quantidade restante)
+        # Caixas disponíveis por tipo (quantidade restante)
         boxes_remaining = {k: backpacks_params[k - 1][QUANTITY] for k in range(1, n_types_box + 1)}
 
         boxes = []
@@ -155,7 +156,7 @@ def backpack_greedy(backpacks, relics, seed=None, heuristic="best_fit",
             if not candidates:
                 return None
             # Escolhe probabilistamente: melhor ajustamento e menor custo
-            # sao mais provaveis, mas qualquer tipo viavel pode ser escolhido.
+            # são mais prováveis, mas qualquer tipo viável pode ser escolhido.
             weights = [1.0 / (s + 1e-6) for s in scores]
             best_k = rng.choices(candidates, weights=weights, k=1)[0]
             w_cap, v_cap, cost = box_info[best_k]
@@ -198,7 +199,7 @@ def backpack_greedy(backpacks, relics, seed=None, heuristic="best_fit",
             else:
                 new_box = open_box_for_item(item)
                 if new_box is None:
-                    # Nao foi possivel colocar o item: falha deste restart
+                    # Não foi possível colocar o item: falha deste restart
                     break
                 new_box["weight_used"] += item["weight"]
                 new_box["volume_used"] += item["volume"]
@@ -209,7 +210,7 @@ def backpack_greedy(backpacks, relics, seed=None, heuristic="best_fit",
         valid, violations = validate_solution(boxes, relics_params, total_cost, c_max)
         num_boxes = len(boxes)
 
-        # Numero de relíquias colocadas (para ranquear solucoes invalidas)
+        # Número de relíquias colocadas (para ranquear soluções inválidas)
         placed_total = sum(sum(b["relics"].values()) for b in boxes)
 
         candidate = {
@@ -228,7 +229,7 @@ def backpack_greedy(backpacks, relics, seed=None, heuristic="best_fit",
             if valid_count >= min_valid_runs and restart >= min_restarts:
                 break
         else:
-            # Guarda a melhor invalida apenas se ainda nao temos nenhuma valida
+            # Guarda a melhor inválida apenas se ainda não tivermos nenhuma válida
             if best is None or (not best["valido"] and placed_total > best.get("placed_total", -1)):
                 best = candidate
 

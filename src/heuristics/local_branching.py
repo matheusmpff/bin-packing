@@ -19,12 +19,12 @@ from src.heuristics.util import (
 
 
 def _map_solution_to_columns(caixas_utilizadas, backpacks_params, relics_params, n_cols):
-    """Mapeia uma solucao (lista de caixas) para as matrizes M_prev e b_prev.
+    """Mapeia uma solução (lista de caixas) para as matrizes M_prev e b_prev.
 
     Retorna (M_prev[m][n_cols], b_prev[n_cols]).
 
-    Cada caixa da solucao e alocada a uma coluna disponível do mesmo tipo de
-    caixa, respeitando a quantidade maxima de cada tipo.
+    Cada caixa da solução é alocada a uma coluna disponível do mesmo tipo de
+    caixa, respeitando a quantidade máxima de cada tipo.
     """
     m_types = len(relics_params)
     M_prev = [[0] * n_cols for _ in range(m_types)]
@@ -62,29 +62,29 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
                              gurobi_time_limit=8,
                              min_restarts=3, max_restarts=20, mip_gap=0.15,
                              time_limit=None, heuristic="best_fit", c_max=None):
-    """Heuristica de ramificacao local (local branching) baseada em Gurobi.
+    """Heurística de ramificação local (local branching) baseada em Gurobi.
 
-    Gera uma solucao inicial com backpack_greedy e depois executa ate
-    max_iteracoes de ramificacao local ao redor da solucao anterior.
+    Gera uma solução inicial com backpack_greedy e depois executa até
+    max_iterações de ramificação local ao redor da solução anterior.
 
-    O modelo Gurobi e construido UMA UNICA VEZ e reutilizado em todas as
-    iteracoes: apenas os lados direitos (RHS) das restricoes de proximidade e
-    de valor absoluto sao atualizados.
+    O modelo Gurobi é construído UMA ÚNICA VEZ e reutilizado em todas as
+    iterações: apenas os lados direitos (RHS) das restrições de proximidade e
+    de valor absoluto são atualizados.
 
-    Notacao:
-      - M[i][j] / b[j]: solucao de referencia (constantes)
-      - x[i][j] / y[j]: solucao da iteracao atual (variaveis de decisao)
-      - d[i][j] >= |x[i][j] - M[i][j] (apenas onde M[i][j] > 0)
+    Notação:
+      - M[i][j] / b[j]: solução de referência (constantes)
+      - x[i][j] / y[j]: solução da iteração atual (variáveis de decisão)
+      - d[i][j] >= |x[i][j] - M[i][j| (apenas onde M[i][j] > 0)
 
-    Restricoes de ramificacao local:
+    Restrições de ramificação local:
       1. sum_{i,j : M[i][j]>0} d[i][j] <= k, k = k_frac * Q
       2. sum_j y[j] <= (1 - epsilon) * sum_j b[j]  (opcional)
 
-    Se a solucao inicial (greedy) nao for valida, k e definido como Q na
-    primeira iteracao (vizinhanca ampla para alcançar viabilidade) e depois
+    Se a solução inicial (greedy) não for válida, k é definido como Q na
+    primeira iteração (vizinhança ampla para alcançar viabilidade) e depois
     encolhido para k_frac * Q (polimento local).
 
-    Parametros
+    Parâmetros
     ----------
     backpacks : np.ndarray, shape (n_types, 4)
     relics : np.ndarray, shape (n_types, 4)
@@ -95,18 +95,18 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
     k_frac : float
     enforce_box_reduction : bool
     gurobi_time_limit : int
-        Tempo limite (s) por iteracao do Gurobi.
+        Tempo limite (s) por iteração do Gurobi.
     min_restarts / max_restarts : int
-        Controlo de reinicializacoes da heuristica gulosa.
+        Controle de reinicializações da heurística gulosa.
     mip_gap : float
         Gap de aceitabilidade do MIP.
     time_limit : float ou None
-        Tempo limite total (s) para a heuristica de ramificacao local.
+        Tempo limite total (s) para a heurística de ramificação local.
     heuristic : str
-        Heuristica de ordenacao de itens usada pela solucao gulosa inicial.
+        Heurística de ordenação de itens usada pela solução gulosa inicial.
     c_max : float ou None
-        Orcamento total (R4). Se None, usa a convencao default
-        (0.6 * custo total de todas as caixas disponiveis).
+        Orçamento total (R4). Se None, usa a convenção padrão
+        (0.6 * custo total de todas as caixas disponíveis).
     """
     if not GUROBI_AVAILABLE:
         raise ImportError(
@@ -144,10 +144,10 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
     for k_idx, (_qty, p_cap, v_cap, cost) in enumerate(backpacks_params, start=1):
         box_type_info[k_idx] = {"weight_cap": p_cap, "volume_cap": v_cap, "cost": cost}
 
-    # Referencia: solucao gulosa. Se a gulosa nao for valida, nao partimos
-    # dela (ela geralmente queimou o orcamento com poucas reliquias colocadas,
-    # tornando o MIP infesivel a partir desse ponto). Partimos do vazio com
-    # k = Q, ou seja, o MIP encontra qualquer solucao valida.
+    # Referência: solução gulosa. Se a gulosa não for válida, não partimos
+    # dela (ela geralmente queimou o orçamento com poucas relíquias colocadas,
+    # tornando o MIP infactível a partir desse ponto). Partimos do vazio com
+    # k = Q, ou seja, o MIP encontra qualquer solução válida.
     if not initial.get("valido", False):
         M_prev = [[0] * n_cols for _ in range(m_types)]
         b_prev = [0] * n_cols
@@ -163,7 +163,7 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
     best_num_boxes = initial_num_boxes
 
     # =====================================================================
-    # Construir o modelo Gurobi UMA UNICA VEZ, reutilizando em todas as iteracoes
+    # Construir o modelo Gurobi UMA ÚNICA VEZ, reutilizando em todas as iterações
     # =====================================================================
     model = gp.Model("local_branching")
     model.Params.OutputFlag = 0
@@ -207,7 +207,7 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
             name=f"r3_weight_{j}",
         )
 
-    # R4: orcamento
+    # R4: orçamento
     model.addConstr(
         gp.quicksum(box_type_info[col_box_type[j]]["cost"] * y[j]
                     for j in range(n_cols)) <= c_max,
@@ -238,9 +238,9 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
             name=f"type_cap_{k_idx}",
         )
 
-    # d + valor absoluto apenas onde M_prev[i][j] > 0 (células com itens na referencia).
-    # Isso mantém o modelo pequeno: so penaliza o afastamento da solucao de
-    # referencia, nao o preenchimento de caixas vazias.
+    # d + valor absoluto apenas onde M_prev[i][j] > 0 (células com itens na referência).
+    # Isso mantém o modelo pequeno: só penaliza o afastamento da solução de
+    # referência, não o preenchimento de caixas vazias.
     d_vars = {}
     abs1_constrs = {}
     abs2_constrs = {}
@@ -291,7 +291,7 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
         if time_limit is not None and (time.time() - start) > time_limit:
             break
 
-        # Atualizar RHS das restricoes de valor absoluto
+        # Atualizar RHS das restrições de valor absoluto
         for (i, j), c1 in abs1_constrs.items():
             c1.setAttr('RHS', -M_prev[i][j])
         for (i, j), c2 in abs2_constrs.items():
@@ -304,7 +304,7 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
             else:
                 box_red_constr.setAttr('RHS', float(total_relics))
 
-        # Warm start (apenas se temos uma referencia com algo colocado)
+        # Warm start (apenas se temos uma referência com algo colocado)
         has_start = any(M_prev[i][j] > 0 for i in range(m_types) for j in range(n_cols))
         if has_start:
             for i in range(m_types):
@@ -317,7 +317,7 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
         model.optimize()
 
         if model.SolCount == 0:
-            # Nao ha solucao viavel na vizinhanca: alargar k se possivel
+            # Não há solução viável na vizinhança: alargar k se possível
             if k >= total_relics:
                 break
             k = min(float(total_relics), k * 2.0 + 1.0)
@@ -385,7 +385,7 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
         M_prev = x_sol
         b_prev = y_sol
 
-        # Encolher k apos a solucao ficar valida (polimento local)
+        # Encolher k após a solução ficar válida (polimento local)
         if valid and k > k_frac * total_relics:
             k = max(1.0, float(k_frac * total_relics))
 

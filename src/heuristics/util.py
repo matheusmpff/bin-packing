@@ -1,6 +1,6 @@
-"""Utilitarios compartilhados entre os heurísticos (greedy e local branching).
+"""Utilitários compartilhados entre as heurísticas (greedy e local branching).
 
-Evita duplicacao de codigo entre src/heuristics/greedy.py e
+Evita duplicação de código entre src/heuristics/greedy.py e
 src/heuristics/local_branching.py.
 """
 
@@ -12,10 +12,10 @@ WEIGHT = 1
 VOLUME = 2
 COST = 3
 
-# Restricao R1: valor maximo de relíquias permitido em uma única caixa
+# Restrição R1: valor máximo de relíquias permitido em uma única caixa
 VALOR_MAX_CAIXA = 45000
 
-# Orcamento default para aquisicao de caixas (R4); igual ao de gurobi.py
+# Orçamento padrão para aquisição de caixas (R4); igual ao de gurobi.py
 C_MAX = 1100
 
 
@@ -29,7 +29,7 @@ def arrays_to_params(arr):
 
 
 def compute_c_max(backpacks, relics):
-    """Orcamento (R4): mesma convencao de gurobi.py."""
+    """Orçamento (R4): mesma convenção de gurobi.py."""
     total_relics = int(relics[:, QUANTITY].sum())
     if total_relics == 20:
         return C_MAX
@@ -37,9 +37,9 @@ def compute_c_max(backpacks, relics):
 
 
 def validate_solution(boxes, relics_params, total_cost, c_max, valor_max_caixa=VALOR_MAX_CAIXA):
-    """Verifica R1..R5. Retorna (valido, lista_de_violacoes).
+    """Verifica R1..R5. Retorna (válido, lista_de_violacoes).
 
-    `boxes` e uma lista de dicionarios com chaves:
+    `boxes` é uma lista de dicionários com chaves:
     number, type, weight_cap, volume_cap, cost, weight_used, volume_used,
     value_used, relics (dict tipo->qtd).
     """
@@ -78,7 +78,7 @@ def validate_solution(boxes, relics_params, total_cost, c_max, valor_max_caixa=V
 
 
 def caixas_utilizadas_from_boxes(boxes):
-    """Converte a representacao interna de caixas para o formato de saida."""
+    """Converte a representação interna de caixas para o formato de saída."""
     return [
         {
             "numero": b["number"],
@@ -91,7 +91,7 @@ def caixas_utilizadas_from_boxes(boxes):
 
 def build_result(boxes, num_boxes, custo_total, valido, violacoes, elapsed,
                  status_when_valid="OPTIMAL", status_when_invalid="FEASIBLE"):
-    """Monta o dicionario de resultado padronizado para os heurísticos."""
+    """Monta o dicionário de resultado padronizado para as heurísticas."""
     return {
         "caixas_utilizadas": caixas_utilizadas_from_boxes(boxes),
         "num_caixas": int(num_boxes),

@@ -11,25 +11,25 @@ from src.heuristics.util import (
 
 
 def backpack_gurobi(backpacks, relics, n_threads=1, c_max=None):
-    """Resolucao direta (MIP) do problema de empacotamento com Gurobi.
+    """Resolução direta (MIP) do problema de empacotamento com Gurobi.
 
     Modelo GENERAL: funciona para qualquer quantidade de tipos de relíquias e
-    tipos de caixas (nao hardcoded a 5). Restricoes:
+    tipos de caixas (não hardcoded a 5). Restrições:
       R1: valor por caixa <= VALOR_MAX_CAIXA
       R2: volume por caixa <= capacidade
       R3: peso por caixa <= capacidade
       R4: custo total <= C_MAX
       R5: todas as relíquias alocadas
-    Objetivo: minimizar numero de caixas.
+    Objetivo: minimizar número de caixas.
 
-    Parametros
+    Parâmetros
     ----------
     backpacks : np.ndarray, shape (n_types, 4)
     relics : np.ndarray, shape (n_types, 4)
     n_threads : int
     c_max : float ou None
-        Orcamento total (R4). Se None, usa a convencao default
-        (0.6 * custo total de todas as caixas disponiveis).
+        Orçamento total (R4). Se None, usa a convenção padrão
+        (0.6 * custo total de todas as caixas disponíveis).
     """
     total_relics = int(relics[:, QUANTITY].sum())
     if c_max is None:
@@ -96,7 +96,7 @@ def backpack_gurobi(backpacks, relics, n_threads=1, c_max=None):
                 name=f"r2_volume_{k}_{j}",
             )
 
-    # R5: todas as relíquias alocadas (todos os tipos, nao apenas 5)
+    # R5: todas as relíquias alocadas (todos os tipos, não apenas 5)
     for i in range(n_relic_types):
         model.addConstr(
             gp.quicksum(x[i][k][j]
@@ -106,7 +106,7 @@ def backpack_gurobi(backpacks, relics, n_threads=1, c_max=None):
             name=f"r5_relic_{i}",
         )
 
-    # R4: orcamento
+    # R4: orçamento
     model.addConstr(
         gp.quicksum(backpack_costs[k] * m[k][j]
                     for k in range(n_box_types)
@@ -130,7 +130,7 @@ def backpack_gurobi(backpacks, relics, n_threads=1, c_max=None):
         for j in range(j_limits[k] - 1):
             model.addConstr(m[k][j + 1] <= m[k][j], name=f"sym_{k}_{j}")
 
-    # Objetivo: minimizar numero de caixas
+    # Objetivo: minimizar número de caixas
     model.setObjective(
         gp.quicksum(m[k][j]
                     for k in range(n_box_types)

@@ -10,18 +10,18 @@ from src.heuristics.util import (
 
 
 def backpack_scip(backpacks, relics, c_max=None):
-    """Resolucao direta (MIP) do problema de empacotamento com SCIP.
+    """Resolução direta (MIP) do problema de empacotamento com SCIP.
 
     Modelo GENERAL: funciona para qualquer quantidade de tipos de relíquias e
-    tipos de caixas (nao hardcoded a 5). Mesmas restricoes R1..R5 do gurobi.
+    tipos de caixas (não hardcoded a 5). Mesmas restrições R1..R5 do gurobi.
 
-    Parametros
+    Parâmetros
     ----------
     backpacks : np.ndarray, shape (n_types, 4)
     relics : np.ndarray, shape (n_types, 4)
     c_max : float ou None
-        Orcamento total (R4). Se None, usa a convencao default
-        (0.6 * custo total de todas as caixas disponiveis).
+        Orçamento total (R4). Se None, usa a convenção padrão
+        (0.6 * custo total de todas as caixas disponíveis).
     """
     total_relics = int(relics[:, QUANTITY].sum())
     if c_max is None:
@@ -99,7 +99,7 @@ def backpack_scip(backpacks, relics, c_max=None):
             == relic_quantities[i],
         )
 
-    # R4: orcamento
+    # R4: orçamento
     model.addCons(
         quicksum(backpack_costs[k] * m[k][j]
                  for k in range(n_box_types)
