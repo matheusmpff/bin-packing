@@ -1,3 +1,4 @@
+import sys
 import time
 
 try:
@@ -21,8 +22,9 @@ from src.heuristics.greedy import (
 
 def backpack_local_branching(backpacks, relics, seed=None, max_iterations=1,
                              reduction_factor=0.70, epsilon=0.0,
-                             k_frac=0.1, enforce_box_reduction=False,
-                             gurobi_time_limit=5, restarts=5,
+                             k_frac=0.25, enforce_box_reduction=False,
+                             gurobi_time_limit=5,
+                             min_restarts=3, max_restarts=20,
                              mip_gap=0.10):
     """Heuristica de ramificacao local (local branching) baseada em Gurobi.
 
@@ -69,14 +71,13 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=1,
         (nao forca reducao). Valores >0 tornam o modelo inviavel na pratica.
     k_frac : float
         Fracao de Q usada como orcamento de perturbacao k = k_frac * Q.
-        Default 0.1. Valores maiores permitem maior rearranjo por iteracao.
+        Default 1.0 (permitir rearranjo total na primeira iteracao quando a
+        solucao inicial nao e valida).
     enforce_box_reduction : bool
         Se True, aplica a restricao #2 como restricao rigida do MIP.
         Default False (recomendado).
     gurobi_time_limit : int
         Tempo limite (segundos) por iteracao do Gurobi. Default 5.
-    restarts : int
-        Numero de reinicializacoes da heuristica gulosa inicial. Default 5.
     min_restarts : int
         Numero mínimo de reinicializacoes da heuristica gulosa. Default 3.
     max_restarts : int
@@ -101,25 +102,19 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=1,
     else:
         c_max = float((backpacks[:, COST] * backpacks[:, QUANTITY]).sum() * 0.6)
 
-    k = int(k_frac * total_relics)  # orcamento de perturbacao
-
-    # Solucao inicial via heuristica gulosa randomizada
     from src.heuristics.greedy import backpack_greedy as _greedy
 
     initial = _greedy(backpacks, relics, seed=seed,
                       min_restarts=min_restarts, max_restarts=max_restarts)
-    if not initial["valido"]:
-        return {
-            "caixas_utilizadas": [],
-            "num_caixas": 0,
-            "tempo": time.time() - start,
-            "status": "INFEASIBLE",
-            "custo_total": 0.0,
-            "valido": False,
-            "violacoes": ["solucao inicial inviavel"],
-        }
 
     m_types = len(relics_params)
+
+    # Se a solucao inicial nao e valida (ex: relíquias nao colocadas),
+    # aumentar o orcamento de perturbacao para permitir reposicionamento livre
+    if not initial.get("valido", False):
+        k = total_relics
+    else:
+        k = int(k_frac * total_relics)
 
     # Mapeia tipo de caixa -> (peso_cap, volume_cap, custo)
     box_type_info = {}
@@ -146,7 +141,7 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=1,
     b_prev = [0] * n_cols
     type_box_count = {k: 0 for k in type_columns}
 
-    for caixa in initial["caixas_utilizadas"]:
+    for caixa in initial.get("caixas_utilizadas", []):
         bt = caixa["tipo"]
         cols = type_columns[bt]
         pos = type_box_count[bt]
@@ -160,8 +155,15 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=1,
         b_prev[col] = 1
 
     best = dict(initial)
-    best_num_boxes = initial["num_caixas"]
-    initial_num_boxes = initial["num_caixas"]
+    best_num_boxes = initial.get("num_caixas", sum(b_prev))
+    initial_num_boxes = initial.get("num_caixas", sum(b_prev))
+
+    # Se a solucao inicial nao e valida (ex: relíquias nao colocadas),
+    # definimos k alto para permitir reposicionamento livre na primeira iteracao
+    if not initial.get("valido", False):
+        k = total_relics  # permite mover qualquer quantidade na primeira iteracao
+
+    best["valido"] = False  # marca como nao validado ate o LB tentar
 
     # =====================================================================
     # Construir o modelo Gurobi UMA UNICA VEZ, reutilizando em todas as iteracoes
@@ -171,10 +173,10 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=1,
     model.Params.TimeLimit = gurobi_time_limit
 
     # Parametros do Gurobi para encontrar solucoes viaveis rapidamente
-    # (heuristica, nao tentativa de provar otimalidade)
     model.Params.Heuristics = 0.5
     model.Params.MIPFocus = 1
     model.Params.MIPGap = mip_gap
+    model.Params.SolutionLimit = 1  # pare apos encontrar primeira solucao viavel
 
     # Variaveis de decisao (mesmas para todas as iteracoes)
     x = model.addVars(m_types, n_cols, vtype=GRB.INTEGER, lb=0, name="x")
@@ -330,67 +332,94 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=1,
             prev_box_count = sum(b_prev)
             box_red_constr.setAttr('RHS', (1.0 - epsilon) * prev_box_count)
 
-        # Warm start com a solucao da iteracao anterior
-        for i in range(m_types):
-            M_prev_i = M_prev[i]
+        # Warm start com a solucao da iteracao anterior (sempre que valida)
+        if initial.get("valido", False):
+            for i in range(m_types):
+                M_prev_i = M_prev[i]
+                for j in range(n_cols):
+                    x[i, j].Start = M_prev_i[j]
             for j in range(n_cols):
-                x[i, j].Start = M_prev_i[j]
-        for j in range(n_cols):
-            y[j].Start = b_prev[j]
+                y[j].Start = b_prev[j]
 
         model.optimize()
 
-        if model.status not in (GRB.OPTIMAL, GRB.TIME_LIMIT):
-            break  # subproblema inviavel ou sem solucao
+        print(f"DEBUG: Gurobi status={model.status}, SolCount={model.SolCount}", file=sys.stderr)
+
+        # Se o Gurobi nao encontrou nenhuma solucao viavel, parar
+        if model.SolCount == 0:
+            break
 
         # Extrair solucao do subproblema
-        x_sol = [
-            [int(round(x[i, j].X)) for j in range(n_cols)] for i in range(m_types)
-        ]
-        y_sol = [int(round(y[j].X)) for j in range(n_cols)]
+        # Se o modelo nao encontrou nenhuma solucao viavel, x[i,j].X nao esta disponivel
+        x_sol = []
+        for i in range(m_types):
+            row = []
+            for j in range(n_cols):
+                try:
+                    row.append(int(round(x[i, j].X)))
+                except (AttributeError, ValueError):
+                    row.append(0)
+            x_sol.append(row)
+        y_sol = []
+        for j in range(n_cols):
+            try:
+                y_sol.append(int(round(y[j].X)))
+            except (AttributeError, ValueError):
+                y_sol.append(0)
 
         num_boxes = sum(1 for j in range(n_cols) if y_sol[j] > 0)
 
         # So valida e constroi caixas se encontrou solucao melhor
-        if num_boxes < best_num_boxes:
-            caixas = []
-            for j in range(n_cols):
-                if y_sol[j] <= 0:
-                    continue
-                bt = col_box_type_simple[j]
-                info = box_type_info[bt]
-                relics_dict = {}
-                for i in range(m_types):
-                    count = x_sol[i][j]
-                    if count > 0:
-                        relics_dict[i + 1] = count
+        caixas = []
+        for j in range(n_cols):
+            if y_sol[j] <= 0:
+                continue
+            bt = col_box_type_simple[j]
+            info = box_type_info[bt]
+            relics_dict = {}
+            for i in range(m_types):
+                count = x_sol[i][j]
+                if count > 0:
+                    relics_dict[i + 1] = count
 
-                peso_usado = sum(
-                    relics_params[t - 1][1] * q for t, q in relics_dict.items()
-                )
-                volume_usado = sum(
-                    relics_params[t - 1][2] * q for t, q in relics_dict.items()
-                )
-                valor_usado = sum(
-                    relics_params[t - 1][3] * q for t, q in relics_dict.items()
-                )
+            peso_usado = sum(
+                relics_params[t - 1][1] * q for t, q in relics_dict.items()
+            )
+            volume_usado = sum(
+                relics_params[t - 1][2] * q for t, q in relics_dict.items()
+            )
+            valor_usado = sum(
+                relics_params[t - 1][3] * q for t, q in relics_dict.items()
+            )
 
-                caixas.append({
-                    "number": j + 1,
-                    "type": bt,
-                    "weight_cap": info["weight_cap"],
-                    "volume_cap": info["volume_cap"],
-                    "cost": info["cost"],
-                    "weight_used": peso_usado,
-                    "volume_used": volume_usado,
-                    "value_used": valor_usado,
-                    "relics": relics_dict,
-                })
+            caixas.append({
+                "number": j + 1,
+                "type": bt,
+                "weight_cap": info["weight_cap"],
+                "volume_cap": info["volume_cap"],
+                "cost": info["cost"],
+                "weight_used": peso_usado,
+                "volume_used": volume_usado,
+                "value_used": valor_usado,
+                "relics": relics_dict,
+            })
 
-            total_cost = sum(box_type_info[col_box_type_simple[j]]["cost"] for j in range(n_cols) if y_sol[j] > 0)
-            valid, violations = _validate_solution(caixas, relics_params, total_cost, c_max)
+        total_cost = sum(box_type_info[col_box_type_simple[j]]["cost"] for j in range(n_cols) if y_sol[j] > 0)
+        valid, violations = _validate_solution(caixas, relics_params, total_cost, c_max)
 
-            if valid:
+        # Aceita se:
+        # 1. Eh valida e (e melhor que best OU best eh invalido)
+        # 2. Nao eh valida mas best tambem nao eh valida e tem menos caixas
+        if valid:
+            accept = False
+            if not best.get("valido", False):
+                # Best e invalido, aceita qualquer solucao valida
+                accept = True
+            elif num_boxes < best_num_boxes:
+                # Best e valida, so aceita se for melhor
+                accept = True
+
+            if accept:
                 caixas_utilizadas = [
                     {
                         "numero": c["number"],
