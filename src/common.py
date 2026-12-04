@@ -9,7 +9,7 @@ import time
 
 from src.solvers.scip import backpack_scip
 from src.solvers.gurobi import backpack_gurobi
-from src.heuristics.greedy import backpack_greedy
+from src.heuristics.greedy import backpack_greedy, HEURISTICS
 from src.heuristics.local_branching import backpack_local_branching
 
 # Custo máximo para gastar com mochilas
@@ -141,18 +141,28 @@ def _write_json(solver_name, n_relics, result):
         json.dump(result, f, indent=4, ensure_ascii=False)
 
 
-def _run_solver_n_times(solver_name, solver_fn, backpacks, relics, n_threads=1, n_runs=5, write_json=True):
+def _run_solver_n_times(solver_name, solver_fn, backpacks, relics, n_threads=1,
+                        n_runs=5, write_json=True, c_max=None):
     """Executa um solver n_runs vezes e retorna a média dos resultados.
 
-    Permite comparação justa entre solvers: cada um é executado o mesmo
-    número de vezes e o tempo médio é reportado.
+    Permite comparacao justa entre solvers: cada um e executado o mesmo
+    numero de vezes e o tempo medio e reportado.
+
+    Parametros
+    ----------
+    c_max : float ou None
+        Orcamento da instancia (R4), passado para heuristicas que o
+        necessitem (greedy, local_branching).
     """
     total_relics = int(relics[:, QUANTITY].sum())
     results = []
 
     for _ in range(n_runs):
         start = time.time()
-        result = solver_fn(backpacks, relics)
+        if solver_name in ("greedy", "local_branching") and c_max is not None:
+            result = solver_fn(backpacks, relics, c_max=c_max)
+        else:
+            result = solver_fn(backpacks, relics)
         elapsed = time.time() - start
 
         if result is None:
@@ -211,9 +221,11 @@ def _run_solver_n_times(solver_name, solver_fn, backpacks, relics, n_threads=1, 
     return out
 
 
-def _run_solver(solver_name, solver_fn, backpacks, relics, n_threads=1, n_runs=1, write_json=True):
+def _run_solver(solver_name, solver_fn, backpacks, relics, n_threads=1,
+                n_runs=1, write_json=True, c_max=None):
     """Executa um solver n vezes e escreve JSON de saída."""
-    return _run_solver_n_times(solver_name, solver_fn, backpacks, relics, n_threads, n_runs, write_json)
+    return _run_solver_n_times(solver_name, solver_fn, backpacks, relics,
+                               n_threads, n_runs, write_json, c_max)
 
 
 def main():
@@ -237,6 +249,8 @@ def main():
                     default=["gurobi"])
     ap.add_argument("-e", "--seed", type=int, default=None,
                     help="Semente aleatória para os heurísticos (greedy, local_branching)")
+    ap.add_argument("-a", "--heuristic", choices=HEURISTICS, default="best_fit",
+                    help="Heuristica de ordenacao de itens do guloso (e usada pelo local branching)")
     ap.add_argument("-j", "--json", action="store_true",
                     help="Escreve arquivo JSON com os resultados")
     ap.add_argument("-r", "--n-runs", type=int, default=1,
@@ -250,16 +264,27 @@ def main():
 
     solver_fn = {
         "gurobi": functools.partial(backpack_gurobi, n_threads=args.n_threads),
-        "scip": backpack_scip,
-        "greedy": functools.partial(backpack_greedy, seed=args.seed),
-        "local_branching": functools.partial(backpack_local_branching, seed=args.seed),
+        "scip": functools.partial(backpack_scip),
+        "greedy": functools.partial(backpack_greedy, seed=args.seed,
+                                    heuristic=args.heuristic),
+        "local_branching": functools.partial(backpack_local_branching,
+                                             seed=args.seed,
+                                             heuristic=args.heuristic),
     }
 
     if args.instance is not None:
-        inst_backpacks, inst_relics, _, _ = load_instance(args.instance)
+        inst_backpacks, inst_relics, inst_c_max, _ = load_instance(args.instance)
+        # Passe o orcamento da instancia para os solvers exatos (gurobi/scip).
+        # Heuristicas (greedy, local_branching) recebem c_max via keyword.
+        solver_fn["gurobi"] = functools.partial(backpack_gurobi,
+                                                n_threads=args.n_threads,
+                                                c_max=inst_c_max)
+        solver_fn["scip"] = functools.partial(backpack_scip,
+                                              c_max=inst_c_max)
         for x in args.solvers:
             _run_solver(x, solver_fn[x], inst_backpacks, inst_relics,
-                        args.n_threads, n_runs=args.n_runs, write_json=args.json)
+                        args.n_threads, n_runs=args.n_runs,
+                        write_json=args.json, c_max=inst_c_max)
     else:
         # Testa com 20 relíquias (instância fixa, dados estáticos)
         backpacks = np.array([
