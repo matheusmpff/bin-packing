@@ -1,94 +1,94 @@
 {
   "backpacks": [
     {
-      "quantity": 4,
-      "weight_cap": 16,
-      "volume_cap": 33,
-      "cost": 150
+      "quantity": 7,
+      "weight_cap": 44,
+      "volume_cap": 46,
+      "cost": 186
     },
     {
-      "quantity": 6,
-      "weight_cap": 29,
-      "volume_cap": 14,
-      "cost": 106
-    },
-    {
-      "quantity": 4,
-      "weight_cap": 42,
-      "volume_cap": 11,
-      "cost": 87
-    },
-    {
-      "quantity": 4,
-      "weight_cap": 28,
-      "volume_cap": 17,
-      "cost": 209
-    },
-    {
-      "quantity": 3,
-      "weight_cap": 50,
-      "volume_cap": 16,
-      "cost": 246
+      "quantity": 7,
+      "weight_cap": 48,
+      "volume_cap": 47,
+      "cost": 80
     },
     {
       "quantity": 9,
-      "weight_cap": 29,
-      "volume_cap": 24,
-      "cost": 230
+      "weight_cap": 36,
+      "volume_cap": 40,
+      "cost": 134
+    },
+    {
+      "quantity": 11,
+      "weight_cap": 60,
+      "volume_cap": 18,
+      "cost": 170
+    },
+    {
+      "quantity": 12,
+      "weight_cap": 48,
+      "volume_cap": 48,
+      "cost": 183
+    },
+    {
+      "quantity": 6,
+      "weight_cap": 44,
+      "volume_cap": 49,
+      "cost": 132
     }
   ],
   "relics": [
     {
-      "quantity": 4,
-      "weight": 1,
-      "volume": 13,
-      "value": 10963
-    },
-    {
-      "quantity": 7,
-      "weight": 14,
-      "volume": 6,
-      "value": 18710
+      "quantity": 8,
+      "weight": 8,
+      "volume": 4,
+      "value": 10273
     },
     {
       "quantity": 3,
-      "weight": 7,
-      "volume": 13,
-      "value": 22559
+      "weight": 5,
+      "volume": 3,
+      "value": 3211
     },
     {
-      "quantity": 2,
-      "weight": 3,
-      "volume": 7,
-      "value": 6838
+      "quantity": 3,
+      "weight": 6,
+      "volume": 6,
+      "value": 5430
     },
     {
-      "quantity": 4,
-      "weight": 12,
-      "volume": 10,
-      "value": 17835
+      "quantity": 3,
+      "weight": 8,
+      "volume": 2,
+      "value": 1116
     },
     {
-      "quantity": 8,
-      "weight": 2,
-      "volume": 12,
-      "value": 30608
+      "quantity": 7,
+      "weight": 5,
+      "volume": 2,
+      "value": 3255
+    },
+    {
+      "quantity": 3,
+      "weight": 6,
+      "volume": 5,
+      "value": 2090
     },
     {
       "quantity": 6,
-      "weight": 4,
-      "volume": 15,
-      "value": 25307
+      "weight": 8,
+      "volume": 1,
+      "value": 10373
     },
     {
-      "quantity": 2,
-      "weight": 18,
+      "quantity": 4,
+      "weight": 7,
       "volume": 5,
-      "value": 24200
+      "value": 5488
     }
   ],
-  "c_max": 3136.7999999999997,
+  "c_max": 23778.0,
   "valor_max_caixa": 45000,
   "name": "small",
-  "description": "8 relic types, 6 box types, ~1.0x quantity scale (seed=42)"
+  "description": "Generated instance (small)"
 }
