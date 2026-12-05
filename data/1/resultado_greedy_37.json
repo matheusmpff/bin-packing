@@ -1,0 +1,71 @@
+{
+    "solver": "greedy",
+    "n_relics": 37,
+    "num_caixas": 7,
+    "custo_total": 1092.0,
+    "tempo": 0.0014574527740478516,
+    "wall_time": 0.0015001296997070312,
+    "status": "OPTIMAL",
+    "valido": true,
+    "violacoes": [],
+    "caixas_utilizadas": [
+        {
+            "numero": 1,
+            "tipo": 6,
+            "reliquias": {
+                "1": 4,
+                "5": 1
+            }
+        },
+        {
+            "numero": 2,
+            "tipo": 4,
+            "reliquias": {
+                "1": 4,
+                "5": 1
+            }
+        },
+        {
+            "numero": 3,
+            "tipo": 6,
+            "reliquias": {
+                "7": 4,
+                "2": 1
+            }
+        },
+        {
+            "numero": 4,
+            "tipo": 4,
+            "reliquias": {
+                "7": 2,
+                "8": 3
+            }
+        },
+        {
+            "numero": 5,
+            "tipo": 1,
+            "reliquias": {
+                "8": 1,
+                "3": 3,
+                "2": 2,
+                "5": 1
+            }
+        },
+        {
+            "numero": 6,
+            "tipo": 6,
+            "reliquias": {
+                "5": 4,
+                "6": 3
+            }
+        },
+        {
+            "numero": 7,
+            "tipo": 4,
+            "reliquias": {
+                "4": 3
+            }
+        }
+    ],
+    "n_runs": 1
+}
