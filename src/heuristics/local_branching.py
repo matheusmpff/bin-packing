@@ -62,7 +62,8 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
                              gurobi_time_limit=3,
                              gurobi_time_limit_invalid=10,
                              min_restarts=3, max_restarts=20, mip_gap=0.20,
-                             time_limit=None, heuristic="best_fit", c_max=None):
+                             time_limit=None, heuristic="best_fit", c_max=None,
+                             n_threads=1):
     """Heurística de ramificação local (local branching) baseada em Gurobi.
 
     Gera uma solução inicial com backpack_greedy e depois executa até
@@ -127,6 +128,8 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
     c_max : float ou None
         Orçamento total (R4). Se None, usa a convenção padrão
         (0.6 * custo total de todas as caixas disponíveis).
+    n_threads : int
+        Número de threads usadas pelo Gurobi. Default 1.
     """
     if not GUROBI_AVAILABLE:
         raise ImportError(
@@ -188,6 +191,7 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
     # =====================================================================
     model = gp.Model("local_branching")
     model.Params.OutputFlag = 0
+    model.Params.Threads = n_threads
     model.Params.TimeLimit = gurobi_time_limit
     model.Params.Heuristics = 0.5
     model.Params.MIPFocus = 1

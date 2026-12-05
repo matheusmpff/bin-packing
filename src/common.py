@@ -11,6 +11,7 @@ from src.solvers.scip import backpack_scip
 from src.solvers.gurobi import backpack_gurobi
 from src.heuristics.greedy import backpack_greedy, HEURISTICS
 from src.heuristics.local_branching import backpack_local_branching
+from src.heuristics.local_branching_scip import backpack_local_branching_scip
 
 # Custo máximo para gastar com mochilas
 C_MAX = 1100
@@ -136,7 +137,9 @@ def _write_json(solver_name, n_relics, result):
     """Escreve resultado em arquivo JSON: resultado_<solver>_<n>.json"""
     out_dir = os.path.join(os.path.dirname(__file__), "..", "data")
     os.makedirs(out_dir, exist_ok=True)
-    out_path = os.path.join(out_dir, f"resultado_{solver_name}_{n_relics}.json")
+    # Substitui ':' por '_' para nomes de arquivo válidos (ex: local_branching:scip)
+    safe_name = solver_name.replace(":", "_")
+    out_path = os.path.join(out_dir, f"resultado_{safe_name}_{n_relics}.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(result, f, indent=4, ensure_ascii=False)
 
@@ -151,15 +154,14 @@ def _run_solver_n_times(solver_name, solver_fn, backpacks, relics, n_threads=1,
     Parâmetros
     ----------
     c_max : float ou None
-        Orçamento da instância (R4), passado para heurísticas que o
-        necessitem (greedy, local_branching).
+        Orçamento da instância (R4), passado para todos os solvers.
     """
     total_relics = int(relics[:, QUANTITY].sum())
     results = []
 
     for _ in range(n_runs):
         start = time.time()
-        if solver_name in ("greedy", "local_branching") and c_max is not None:
+        if c_max is not None:
             result = solver_fn(backpacks, relics, c_max=c_max)
         else:
             result = solver_fn(backpacks, relics)
@@ -232,10 +234,11 @@ def main():
     ap = argparse.ArgumentParser()
 
     ALL_CASES = ["20", "100", "500", "800", "1000"]
-    ALL_SOLVERS = ["gurobi", "scip", "greedy", "local_branching"]
+    ALL_SOLVERS = ["gurobi", "scip", "greedy",
+                   "local_branching:gurobi", "local_branching:scip"]
 
     ap.add_argument("-t", "--n-threads", type=int, default=1,
-                    help="Quantidade de threads usadas para o rodar o solver do Gurobi (apenas `gurobi` por enquanto)")
+                    help="Quantidade de threads usadas para o rodar o solver do Gurobi (gurobi e local_branching:gurobi)")
 
     # test-cases e instance são mutuamente exclusivos
     group = ap.add_mutually_exclusive_group()
@@ -267,20 +270,19 @@ def main():
         "scip": functools.partial(backpack_scip),
         "greedy": functools.partial(backpack_greedy, seed=args.seed,
                                     heuristic=args.heuristic),
-        "local_branching": functools.partial(backpack_local_branching,
-                                             seed=args.seed,
-                                             heuristic=args.heuristic),
+        "local_branching:gurobi": functools.partial(backpack_local_branching,
+                                                    seed=args.seed,
+                                                    heuristic=args.heuristic,
+                                                    n_threads=args.n_threads),
+        "local_branching:scip": functools.partial(backpack_local_branching_scip,
+                                                  seed=args.seed,
+                                                  heuristic=args.heuristic,
+                                                  n_threads=args.n_threads),
     }
 
     if args.instance is not None:
         inst_backpacks, inst_relics, inst_c_max, _ = load_instance(args.instance)
-        # Passe o orçamento da instância para os solvers exatos (gurobi/scip).
-        # Heurísticas (greedy, local_branching) recebem c_max via keyword.
-        solver_fn["gurobi"] = functools.partial(backpack_gurobi,
-                                                n_threads=args.n_threads,
-                                                c_max=inst_c_max)
-        solver_fn["scip"] = functools.partial(backpack_scip,
-                                              c_max=inst_c_max)
+
         for x in args.solvers:
             _run_solver(x, solver_fn[x], inst_backpacks, inst_relics,
                         args.n_threads, n_runs=args.n_runs,
@@ -306,6 +308,14 @@ def main():
             for x in args.solvers:
                 _run_solver(x, solver_fn[x], backpacks, relics,
                             args.n_threads, n_runs=args.n_runs, write_json=args.json)
+
+        # Testa com 100, 500, 800, 1000 relíquias (dados gerados por create_attr)
+        for i in [100, 500, 800, 1000]:
+            if i in args.test_cases:
+                backpacks, relics = create_attr(1, i)
+                for x in args.solvers:
+                    _run_solver(x, solver_fn[x], backpacks, relics,
+                                args.n_threads, n_runs=args.n_runs, write_json=args.json)
 
         # Testa com 100, 500, 800, 1000 relíquias (dados gerados por create_attr)
         for i in [100, 500, 800, 1000]:
