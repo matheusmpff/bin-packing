@@ -60,6 +60,7 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
                              reduction_factor=0.70, epsilon=0.1,
                              k_frac=0.25, enforce_box_reduction=True,
                              gurobi_time_limit=3,
+                             gurobi_time_limit_invalid=10,
                              min_restarts=3, max_restarts=20, mip_gap=0.20,
                              time_limit=None, heuristic="best_fit", c_max=None):
     """Heurística de ramificação local (local branching) baseada em Gurobi.
@@ -106,8 +107,14 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
         Desativada apenas na primeira iteração se a solução gulosa for inviável.
         Default True.
     gurobi_time_limit : int
-        Tempo limite (s) por iteração do Gurobi. Default 3 (curto para garantir
-        que LB seja mais rápido que a solução direta do Gurobi).
+        Tempo limite (s) por iteração do Gurobi quando a melhor solução
+        já é válida. Default 3 (curto para garantir que LB seja mais rápido
+        que a solução direta do Gurobi).
+    gurobi_time_limit_invalid : int
+        Tempo limite (s) por iteração do Gurobi quando a melhor solução
+        ainda é inválida. Como não há restrição de proximidade ativa (a
+        solução de referência é vazia), o MIP é o problema completo e precisa
+        de mais tempo. Default 10.
     min_restarts / max_restarts : int
         Controle de reinicializações da heurística gulosa.
     mip_gap : float
@@ -157,14 +164,15 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
     for k_idx, (_qty, p_cap, v_cap, cost) in enumerate(backpacks_params, start=1):
         box_type_info[k_idx] = {"weight_cap": p_cap, "volume_cap": v_cap, "cost": cost}
 
-    # Referência: solução gulosa. Se a gulosa não for válida, não partimos
-    # dela (ela geralmente queimou o orçamento com poucas relíquias colocadas,
-    # tornando o MIP infactível a partir desse ponto). Partimos do vazio com
-    # k = Q, ou seja, o MIP encontra qualquer solução válida.
+    # Referência: solução gulosa. Se a gulosa não for válida, ainda usamos
+    # ela como ponto de partida (warm start) para o MIP, mas com k = Q
+    # (vizinhança total) para que o MIP não fique preso perto de uma
+    # solução inválida. Isso dá ao Gurobi um incumbent inicial para tentar
+    # reparar, em vez de começar do vazio.
     if not initial.get("valido", False):
-        M_prev = [[0] * n_cols for _ in range(m_types)]
-        b_prev = [0] * n_cols
-        initial_num_boxes = int(initial.get("num_caixas", 0))
+        M_prev, b_prev, col_box_type = _map_solution_to_columns(
+            initial.get("caixas_utilizadas", []), backpacks_params, relics_params, n_cols)
+        initial_num_boxes = int(initial.get("num_caixas", sum(b_prev)))
         k = float(total_relics)
     else:
         M_prev, b_prev, col_box_type = _map_solution_to_columns(
@@ -323,25 +331,42 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
             else:
                 box_red_constr.setAttr('RHS', float(total_relics))
 
-        # Warm start (apenas se temos uma referência com algo colocado)
+        # Ajusta o limite de tempo do Gurobi: quando a melhor solução ainda
+        # é inválida, não há restrição de proximidade ativa (referência
+        # vazia), então o MIP é o problema completo e precisa de mais tempo.
+        # Quando já temos uma solução válida, a restrição de proximidade
+        # torna o MIP muito mais fácil, permitindo um limite curto.
+        current_tl = (gurobi_time_limit_invalid
+                      if not best.get("valido", False)
+                      else gurobi_time_limit)
+        model.Params.TimeLimit = current_tl
+
+        # Warm start (apenas se temos uma referência com algo colocado;
+        # pular quando a referência é vazia, pois um start de zeros é inútil)
         has_start = any(M_prev[i][j] > 0 for i in range(m_types) for j in range(n_cols))
         if has_start:
             for i in range(m_types):
                 M_prev_i = M_prev[i]
                 for j in range(n_cols):
                     x[i, j].Start = M_prev_i[j]
-        for j in range(n_cols):
-            y[j].Start = b_prev[j]
+            for j in range(n_cols):
+                y[j].Start = b_prev[j]
 
         model.optimize()
 
         if model.SolCount == 0:
-            # Não há solução viável na vizinhança: alargar k se possível
-            if k >= total_relics:
-                break
-            k = min(float(total_relics), k * 2.0 + 1.0)
+            # Não há solução viável na vizinhança
+            if best.get("valido", False):
+                # Com solução válida, a proximidade restringe o espaço;
+                # alargar k uma ou duas vezes pode ajudar.
+                if k >= total_relics:
+                    break
+                k = min(float(total_relics), k * 2.0 + 1.0)
+            # Quando ainda é inválida, k já é total_relics (sem restrição de
+            # proximidade); tente novamente no próximo iteração com o mesmo
+            # orçamento de tempo mais longo.
             no_improve_count += 1
-            if no_improve_count >= 2:
+            if no_improve_count >= 3:
                 break
             continue
 
