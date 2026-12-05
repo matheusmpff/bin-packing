@@ -57,10 +57,10 @@ def _map_solution_to_columns(caixas_utilizadas, backpacks_params, relics_params,
 
 
 def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
-                             reduction_factor=0.70, epsilon=0.0,
-                             k_frac=0.25, enforce_box_reduction=False,
-                             gurobi_time_limit=8,
-                             min_restarts=3, max_restarts=20, mip_gap=0.15,
+                             reduction_factor=0.70, epsilon=0.1,
+                             k_frac=0.25, enforce_box_reduction=True,
+                             gurobi_time_limit=3,
+                             min_restarts=3, max_restarts=20, mip_gap=0.20,
                              time_limit=None, heuristic="best_fit", c_max=None):
     """Heurística de ramificação local (local branching) baseada em Gurobi.
 
@@ -78,7 +78,9 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
 
     Restrições de ramificação local:
       1. sum_{i,j : M[i][j]>0} d[i][j] <= k, k = k_frac * Q
-      2. sum_j y[j] <= (1 - epsilon) * sum_j b[j]  (opcional)
+      2. sum_j y[j] <= (1 - epsilon) * best_num_boxes  (ativa por padrão;
+         desativada apenas na primeira iteração quando a solução gulosa inicial
+         é inviável, para permitir que o MIP encontre qualquer solução viável)
 
     Se a solução inicial (greedy) não for válida, k é definido como Q na
     primeira iteração (vizinhança ampla para alcançar viabilidade) e depois
@@ -90,16 +92,27 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
     relics : np.ndarray, shape (n_types, 4)
     seed : int ou None
     max_iterations : int
+        Número máximo de iterações de ramificação local.
     reduction_factor : float
+        Fator de redução alvo vs. solução inicial (condição de parada antecipada).
     epsilon : float
+        Fração de redução de caixas por iteração (ex: 0.1 = 10% menos caixas
+        do que a melhor solução encontrada até agora). Default 0.1.
     k_frac : float
+        Fracão de Q usada como orçamento de perturbação k = k_frac * Q.
+        Default 0.25.
     enforce_box_reduction : bool
+        Se True, aplica a restrição de redução de caixas a cada iteração.
+        Desativada apenas na primeira iteração se a solução gulosa for inviável.
+        Default True.
     gurobi_time_limit : int
-        Tempo limite (s) por iteração do Gurobi.
+        Tempo limite (s) por iteração do Gurobi. Default 3 (curto para garantir
+        que LB seja mais rápido que a solução direta do Gurobi).
     min_restarts / max_restarts : int
         Controle de reinicializações da heurística gulosa.
     mip_gap : float
-        Gap de aceitabilidade do MIP.
+        Gap de aceitabilidade do MIP. Default 0.20 (20%: mais solto para
+        encontrar soluções viáveis rapidamente).
     time_limit : float ou None
         Tempo limite total (s) para a heurística de ramificação local.
     heuristic : str
@@ -265,8 +278,9 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
 
     box_red_constr = None
     if enforce_box_reduction:
+        # RHS será atualizado a cada iteração; inicia com valor placeholder
         box_red_constr = model.addConstr(
-            gp.quicksum(y[j] for j in range(n_cols)) <= 0,
+            gp.quicksum(y[j] for j in range(n_cols)) <= float(total_relics),
             name="lb_box_reduction",
         )
 
@@ -281,7 +295,7 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
     model.update()
 
     # =====================================================================
-    # Loop de iteracoes
+    # Loop de iterações
     # =====================================================================
     iteration = 0
     no_improve_count = 0
@@ -299,8 +313,13 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
         prox_constr.setAttr('RHS', k)
 
         if box_red_constr is not None:
+            # Regra de ouro: só forçamos redução de caixas quando já temos
+            # uma solução válida. Enquanto a melhor solução for inválida,
+            # priorizamos alcançar viabilidade sem restringir número de
+            # caixas nem orçamento de perturbação.
             if best.get("valido", False):
-                box_red_constr.setAttr('RHS', float(best_num_boxes - 1))
+                box_red_constr.setAttr(
+                    'RHS', float((1.0 - epsilon) * best_num_boxes))
             else:
                 box_red_constr.setAttr('RHS', float(total_relics))
 
