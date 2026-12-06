@@ -238,7 +238,7 @@ def main():
                    "local_branching:gurobi", "local_branching:scip"]
 
     ap.add_argument("-t", "--n-threads", type=int, default=1,
-                    help="Quantidade de threads usadas para o rodar o solver do Gurobi (gurobi e local_branching:gurobi)")
+                    help="Quantidade de threads usadas para o rodar o solver (gurobi, local_branching:gurobi, local_branching:scip)")
 
     # test-cases e instance são mutuamente exclusivos
     group = ap.add_mutually_exclusive_group()

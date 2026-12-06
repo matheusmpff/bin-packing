@@ -180,14 +180,24 @@ def backpack_scip(backpacks, relics, c_max=None):
             resultado["custo_total"] = float(total_cost)
             resultado["valido"] = valid
             resultado["violacoes"] = violations
-            resultado["status"] = status
+            if status == "optimal":
+                resultado["status"] = "OPTIMAL"
+            elif valid:
+                resultado["status"] = "FEASIBLE"
+            else:
+                resultado["status"] = "TIME_LIMIT"
             resultado["tempo"] = float(model.getSolvingTime())
         except Exception:
             resultado["tempo"] = float(model.getSolvingTime())
-            resultado["status"] = status
+            if status == "timelimit":
+                resultado["status"] = "TIME_LIMIT"
+            elif status == "infeasible":
+                resultado["status"] = "INFEASIBLE"
+            else:
+                resultado["status"] = status
 
     elif status == "infeasible":
-        resultado["status"] = "infeasible"
+        resultado["status"] = "INFEASIBLE"
         resultado["violacoes"] = ["modelo infactível"]
 
     return resultado

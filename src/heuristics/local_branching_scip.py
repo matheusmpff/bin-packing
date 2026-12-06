@@ -342,9 +342,9 @@ def backpack_local_branching_scip(backpacks, relics, seed=None, max_iterations=5
 
         # Extrair solução — usar a melhor solução inteira encontrada pelo SCIP
         best_sol = model.getBestSol()
-        x_sol = [[int(round(best_sol.getVarVal(x[i, j]))) for j in range(n_cols)]
+        x_sol = [[int(round(model.getSolVal(best_sol, x[i, j]))) for j in range(n_cols)]
                  for i in range(m_types)]
-        y_sol = [int(round(best_sol.getVarVal(y[j]))) for j in range(n_cols)]
+        y_sol = [int(round(model.getSolVal(best_sol, y[j]))) for j in range(n_cols)]
 
         caixas = []
         for j in range(n_cols):
@@ -423,7 +423,7 @@ def backpack_local_branching_scip(backpacks, relics, seed=None, max_iterations=5
                                 best.get("valido", False),
                                 best.get("violacoes", []),
                                 elapsed,
-                                status_when_valid="OPTIMAL",
+                                status_when_valid="FEASIBLE",
                                 status_when_invalid="TIME_LIMIT")
         return build_result(boxes_out, best_num_boxes,
                             best.get("custo_total", 0.0),
@@ -436,7 +436,7 @@ def backpack_local_branching_scip(backpacks, relics, seed=None, max_iterations=5
         "caixas_utilizadas": cu,
         "num_caixas": best_num_boxes,
         "tempo": elapsed,
-        "status": "OPTIMAL" if best.get("valido", False) else "TIME_LIMIT",
+        "status": "FEASIBLE" if best.get("valido", False) else "TIME_LIMIT",
         "custo_total": best.get("custo_total", 0.0),
         "valido": best.get("valido", False),
         "violacoes": best.get("violacoes", []),

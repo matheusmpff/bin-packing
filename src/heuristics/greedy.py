@@ -240,7 +240,7 @@ def backpack_greedy(backpacks, relics, seed=None, heuristic="best_fit",
 
     if best is None:
         return build_result([], 0, 0.0, False, ["feasible solution not found"], elapsed,
-                            status_when_valid="OPTIMAL", status_when_invalid="INFEASIBLE")
+                            status_when_valid="FEASIBLE", status_when_invalid="INFEASIBLE")
 
     return build_result(best["boxes"], best["num_caixas"], best["custo_total"],
                         best["valido"], best["violacoes"], elapsed)

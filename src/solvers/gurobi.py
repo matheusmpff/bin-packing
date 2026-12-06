@@ -194,8 +194,12 @@ def backpack_gurobi(backpacks, relics, n_threads=1, c_max=None):
         resultado["custo_total"] = float(total_cost)
         resultado["valido"] = valid
         resultado["violacoes"] = violations
-        resultado["status"] = ("OPTIMAL" if model.status == GRB.OPTIMAL
-                               else "TIME_LIMIT")
+        if model.status == GRB.OPTIMAL:
+            resultado["status"] = "OPTIMAL"
+        elif valid:
+            resultado["status"] = "FEASIBLE"
+        else:
+            resultado["status"] = "TIME_LIMIT"
 
     elif model.status == GRB.INFEASIBLE:
         resultado["status"] = "INFEASIBLE"

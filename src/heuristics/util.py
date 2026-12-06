@@ -90,8 +90,8 @@ def caixas_utilizadas_from_boxes(boxes):
 
 
 def build_result(boxes, num_boxes, custo_total, valido, violacoes, elapsed,
-                 status_when_valid="OPTIMAL", status_when_invalid="FEASIBLE"):
-    """Monta o dicionário de resultado padronizado para as heurísticas."""
+                 status_when_valid="FEASIBLE", status_when_invalid="INFEASIBLE"):
+    """Monta o dicionário de resultado padrão para as heurísticas."""
     return {
         "caixas_utilizadas": caixas_utilizadas_from_boxes(boxes),
         "num_caixas": int(num_boxes),
