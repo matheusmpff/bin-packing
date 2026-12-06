@@ -1,11 +1,11 @@
 {
-    "solver": "local_branching:scip",
+    "solver": "local_branching:gurobi",
     "n_relics": 20,
     "num_caixas": 8,
     "custo_total": 1065.0,
-    "tempo": 0.9732050895690918,
-    "wall_time": 0.9760854244232178,
-    "status": "OPTIMAL",
+    "tempo": 0.020565509796142578,
+    "wall_time": 0.020684480667114258,
+    "status": "FEASIBLE",
     "valido": true,
     "violacoes": [],
     "caixas_utilizadas": [

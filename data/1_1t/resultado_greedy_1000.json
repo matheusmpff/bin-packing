@@ -3,9 +3,9 @@
     "n_relics": 1000,
     "num_caixas": 366,
     "custo_total": 60765.0,
-    "tempo": 1.18670654296875,
-    "wall_time": 1.1877903938293457,
-    "status": "OPTIMAL",
+    "tempo": 0.36150217056274414,
+    "wall_time": 0.3618333339691162,
+    "status": "FEASIBLE",
     "valido": true,
     "violacoes": [],
     "caixas_utilizadas": [
