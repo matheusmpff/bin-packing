@@ -159,6 +159,12 @@ Os casos disponíveis são `20`, `100`, `500`, `800` e `1000`:
 python3 -m src.common --test-cases 20 100
 ```
 
+Há também instâncias adicionais definidas em JSON:
+
+```bash
+python3 -m src.common --instance instances/medium.json
+```
+
 ### Escolher os solvers
 
 ```bash
