@@ -185,6 +185,7 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
 
     best = dict(initial)
     best_num_boxes = initial_num_boxes
+    improved = False
 
     # =====================================================================
     # Construir o modelo Gurobi UMA ÚNICA VEZ, reutilizando em todas as iterações
@@ -424,6 +425,7 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
             }
             best_num_boxes = num_boxes
             no_improve_count = 0
+            improved = True
             if reduction_factor > 0 and initial_num_boxes > 0:
                 if num_boxes <= reduction_factor * initial_num_boxes:
                     break
@@ -444,6 +446,17 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
 
     boxes_out = best.get("boxes")
     if boxes_out is not None:
+        # Se o Gurobi não encontrou nenhuma solução em nenhuma iteração,
+        # devolvemos a solução gulosa com status TIME_LIMIT (não FEASIBLE,
+        # que daria a entender que o solver encontrou algo viável).
+        if not improved and not best.get("valido", False):
+            return build_result(boxes_out, best_num_boxes,
+                                best.get("custo_total", 0.0),
+                                best.get("valido", False),
+                                best.get("violacoes", []),
+                                elapsed,
+                                status_when_valid="OPTIMAL",
+                                status_when_invalid="TIME_LIMIT")
         return build_result(boxes_out, best_num_boxes,
                             best.get("custo_total", 0.0),
                             best.get("valido", False),
@@ -455,7 +468,7 @@ def backpack_local_branching(backpacks, relics, seed=None, max_iterations=5,
         "caixas_utilizadas": cu,
         "num_caixas": best_num_boxes,
         "tempo": elapsed,
-        "status": "OPTIMAL" if best.get("valido", False) else "FEASIBLE",
+        "status": "OPTIMAL" if best.get("valido", False) else "TIME_LIMIT",
         "custo_total": best.get("custo_total", 0.0),
         "valido": best.get("valido", False),
         "violacoes": best.get("violacoes", []),

@@ -176,6 +176,7 @@ def backpack_local_branching_scip(backpacks, relics, seed=None, max_iterations=5
 
     best = dict(initial)
     best_num_boxes = initial_num_boxes
+    scip_improved = False
 
     # =====================================================================
     # Loop de iterações — reconstruir o modelo SCIP a cada iteração
@@ -204,7 +205,7 @@ def backpack_local_branching_scip(backpacks, relics, seed=None, max_iterations=5
         model.setParam("limits/gap", mip_gap)
 
         # Limite de soluções (parar após primeira viável)
-        model.setParam("limits/solutions", 1)
+        # model.setParam("limits/solutions", 1)
 
         # Variáveis de decisão
         x = {}
@@ -327,18 +328,23 @@ def backpack_local_branching_scip(backpacks, relics, seed=None, max_iterations=5
         if model.getNSols() == 0:
             # Não há solução viável na vizinhança
             if best.get("valido", False):
+                # Com solução válida, a proximidade restringe o espaço;
+                # alargar k uma ou duas vezes pode ajudar.
                 if k >= total_relics:
                     break
                 k = min(float(total_relics), k * 2.0 + 1.0)
+            # Quando ainda é inválida, k já é total_relics (sem restrição de
+            # proximidade); tente novamente na próxima iteração.
             no_improve_count += 1
             if no_improve_count >= 3:
                 break
             continue
 
-        # Extrair solução
-        x_sol = [[int(round(model.getVal(x[i, j]))) for j in range(n_cols)]
+        # Extrair solução — usar a melhor solução inteira encontrada pelo SCIP
+        best_sol = model.getBestSol()
+        x_sol = [[int(round(best_sol.getVarVal(x[i, j]))) for j in range(n_cols)]
                  for i in range(m_types)]
-        y_sol = [int(round(model.getVal(y[j]))) for j in range(n_cols)]
+        y_sol = [int(round(best_sol.getVarVal(y[j]))) for j in range(n_cols)]
 
         caixas = []
         for j in range(n_cols):
@@ -387,6 +393,7 @@ def backpack_local_branching_scip(backpacks, relics, seed=None, max_iterations=5
             }
             best_num_boxes = num_boxes
             no_improve_count = 0
+            scip_improved = True
             if reduction_factor > 0 and initial_num_boxes > 0:
                 if num_boxes <= reduction_factor * initial_num_boxes:
                     break
@@ -407,6 +414,17 @@ def backpack_local_branching_scip(backpacks, relics, seed=None, max_iterations=5
 
     boxes_out = best.get("boxes")
     if boxes_out is not None:
+        # Se o SCIP não encontrou nenhuma solução em nenhuma iteração,
+        # devolvemos a solução gulosa com status TIME_LIMIT (não FEASIBLE,
+        # que daria a entender que o solver encontrou algo viável).
+        if not scip_improved and not best.get("valido", False):
+            return build_result(boxes_out, best_num_boxes,
+                                best.get("custo_total", 0.0),
+                                best.get("valido", False),
+                                best.get("violacoes", []),
+                                elapsed,
+                                status_when_valid="OPTIMAL",
+                                status_when_invalid="TIME_LIMIT")
         return build_result(boxes_out, best_num_boxes,
                             best.get("custo_total", 0.0),
                             best.get("valido", False),
@@ -418,7 +436,7 @@ def backpack_local_branching_scip(backpacks, relics, seed=None, max_iterations=5
         "caixas_utilizadas": cu,
         "num_caixas": best_num_boxes,
         "tempo": elapsed,
-        "status": "OPTIMAL" if best.get("valido", False) else "FEASIBLE",
+        "status": "OPTIMAL" if best.get("valido", False) else "TIME_LIMIT",
         "custo_total": best.get("custo_total", 0.0),
         "valido": best.get("valido", False),
         "violacoes": best.get("violacoes", []),

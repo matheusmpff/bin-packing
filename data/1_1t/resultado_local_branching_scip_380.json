@@ -3,9 +3,9 @@
     "n_relics": 380,
     "num_caixas": 190,
     "custo_total": 31930.0,
-    "tempo": 31.1585910320282,
-    "wall_time": 31.211472034454346,
-    "status": "FEASIBLE",
+    "tempo": 30.550602912902832,
+    "wall_time": 30.575392246246338,
+    "status": "TIME_LIMIT",
     "valido": false,
     "violacoes": [
         "R5: relic type 6 placed 0 != 8",
