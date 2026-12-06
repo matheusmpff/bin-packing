@@ -1,0 +1,342 @@
+{
+    "solver": "local_branching:gurobi",
+    "n_relics": 170,
+    "num_caixas": 38,
+    "custo_total": 4310.0,
+    "tempo": 2.9758479595184326,
+    "wall_time": 2.9766647815704346,
+    "status": "FEASIBLE",
+    "valido": true,
+    "violacoes": [],
+    "caixas_utilizadas": [
+        {
+            "numero": 1,
+            "tipo": 1,
+            "reliquias": {
+                "5": 1,
+                "6": 2,
+                "8": 1
+            }
+        },
+        {
+            "numero": 2,
+            "tipo": 1,
+            "reliquias": {
+                "3": 1,
+                "4": 3
+            }
+        },
+        {
+            "numero": 3,
+            "tipo": 1,
+            "reliquias": {
+                "3": 2,
+                "4": 2,
+                "5": 1,
+                "8": 1
+            }
+        },
+        {
+            "numero": 4,
+            "tipo": 1,
+            "reliquias": {
+                "2": 2,
+                "4": 2,
+                "11": 3
+            }
+        },
+        {
+            "numero": 5,
+            "tipo": 1,
+            "reliquias": {
+                "1": 1,
+                "2": 3,
+                "4": 1,
+                "5": 1,
+                "11": 1
+            }
+        },
+        {
+            "numero": 25,
+            "tipo": 2,
+            "reliquias": {
+                "3": 3,
+                "5": 2,
+                "8": 1,
+                "12": 1
+            }
+        },
+        {
+            "numero": 26,
+            "tipo": 2,
+            "reliquias": {
+                "5": 1,
+                "6": 2,
+                "8": 1
+            }
+        },
+        {
+            "numero": 27,
+            "tipo": 2,
+            "reliquias": {
+                "7": 1,
+                "10": 2
+            }
+        },
+        {
+            "numero": 28,
+            "tipo": 2,
+            "reliquias": {
+                "5": 2,
+                "8": 2,
+                "9": 3
+            }
+        },
+        {
+            "numero": 29,
+            "tipo": 2,
+            "reliquias": {
+                "3": 2,
+                "10": 2
+            }
+        },
+        {
+            "numero": 43,
+            "tipo": 3,
+            "reliquias": {
+                "2": 1,
+                "3": 1,
+                "12": 2
+            }
+        },
+        {
+            "numero": 44,
+            "tipo": 3,
+            "reliquias": {
+                "1": 1,
+                "2": 1,
+                "4": 1,
+                "9": 1
+            }
+        },
+        {
+            "numero": 71,
+            "tipo": 4,
+            "reliquias": {
+                "1": 2,
+                "3": 1
+            }
+        },
+        {
+            "numero": 72,
+            "tipo": 4,
+            "reliquias": {
+                "2": 1,
+                "3": 1,
+                "5": 1,
+                "12": 2
+            }
+        },
+        {
+            "numero": 73,
+            "tipo": 4,
+            "reliquias": {
+                "6": 1,
+                "7": 1,
+                "11": 3
+            }
+        },
+        {
+            "numero": 74,
+            "tipo": 4,
+            "reliquias": {
+                "3": 1,
+                "4": 3
+            }
+        },
+        {
+            "numero": 75,
+            "tipo": 4,
+            "reliquias": {
+                "5": 1,
+                "7": 3,
+                "8": 1
+            }
+        },
+        {
+            "numero": 76,
+            "tipo": 4,
+            "reliquias": {
+                "2": 2,
+                "6": 1,
+                "11": 4
+            }
+        },
+        {
+            "numero": 77,
+            "tipo": 4,
+            "reliquias": {
+                "2": 3,
+                "9": 3,
+                "11": 2
+            }
+        },
+        {
+            "numero": 78,
+            "tipo": 4,
+            "reliquias": {
+                "2": 5,
+                "12": 2
+            }
+        },
+        {
+            "numero": 79,
+            "tipo": 4,
+            "reliquias": {
+                "7": 2,
+                "8": 3
+            }
+        },
+        {
+            "numero": 87,
+            "tipo": 5,
+            "reliquias": {
+                "1": 2,
+                "8": 1
+            }
+        },
+        {
+            "numero": 88,
+            "tipo": 5,
+            "reliquias": {
+                "3": 1,
+                "12": 2
+            }
+        },
+        {
+            "numero": 89,
+            "tipo": 5,
+            "reliquias": {
+                "1": 2,
+                "8": 1
+            }
+        },
+        {
+            "numero": 90,
+            "tipo": 5,
+            "reliquias": {
+                "7": 1,
+                "10": 2
+            }
+        },
+        {
+            "numero": 91,
+            "tipo": 5,
+            "reliquias": {
+                "7": 1,
+                "10": 2
+            }
+        },
+        {
+            "numero": 92,
+            "tipo": 5,
+            "reliquias": {
+                "7": 1,
+                "10": 2
+            }
+        },
+        {
+            "numero": 125,
+            "tipo": 7,
+            "reliquias": {
+                "1": 2,
+                "3": 1
+            }
+        },
+        {
+            "numero": 126,
+            "tipo": 7,
+            "reliquias": {
+                "1": 2,
+                "8": 1
+            }
+        },
+        {
+            "numero": 127,
+            "tipo": 7,
+            "reliquias": {
+                "5": 1,
+                "8": 1,
+                "12": 2
+            }
+        },
+        {
+            "numero": 128,
+            "tipo": 7,
+            "reliquias": {
+                "9": 1,
+                "11": 3,
+                "12": 1
+            }
+        },
+        {
+            "numero": 145,
+            "tipo": 8,
+            "reliquias": {
+                "1": 2,
+                "8": 1
+            }
+        },
+        {
+            "numero": 146,
+            "tipo": 8,
+            "reliquias": {
+                "1": 2,
+                "8": 1
+            }
+        },
+        {
+            "numero": 147,
+            "tipo": 8,
+            "reliquias": {
+                "5": 1,
+                "6": 2,
+                "8": 1
+            }
+        },
+        {
+            "numero": 148,
+            "tipo": 8,
+            "reliquias": {
+                "5": 2,
+                "7": 3,
+                "8": 1
+            }
+        },
+        {
+            "numero": 149,
+            "tipo": 8,
+            "reliquias": {
+                "7": 1,
+                "10": 2
+            }
+        },
+        {
+            "numero": 150,
+            "tipo": 8,
+            "reliquias": {
+                "3": 1,
+                "4": 3
+            }
+        },
+        {
+            "numero": 151,
+            "tipo": 8,
+            "reliquias": {
+                "3": 1,
+                "4": 3
+            }
+        }
+    ],
+    "n_runs": 1
+}
